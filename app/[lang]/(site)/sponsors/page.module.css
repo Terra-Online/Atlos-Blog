@@ -1,0 +1,247 @@
+.page {
+  --sponsor-border: hsl(var(--fd-border));
+  --sponsor-accent: hsl(var(--fd-primary));
+  --sponsor-muted: hsl(var(--fd-muted-foreground));
+  --sponsor-card: hsl(var(--fd-card));
+  --sponsor-link: color-mix(in srgb, var(--sponsor-accent) 70%, hsl(var(--fd-foreground)));
+  display: grid;
+  gap: clamp(2rem, 5vw, 3rem);
+  width: 100%;
+  max-width: 61.25rem;
+  margin-inline: auto;
+  padding: clamp(2.5rem, 6vw, 4rem) clamp(1rem, 4vw, 2rem);
+}
+
+.page section {
+  scroll-margin-top: 6rem;
+}
+
+.page h1,
+.page h2,
+.page h3,
+.page p,
+.page ul {
+  margin: 0;
+}
+
+.page ul {
+  padding: 0;
+  list-style: none;
+}
+
+.page a:focus-visible {
+  outline: 2px solid var(--sponsor-accent);
+  outline-offset: 4px;
+}
+
+.hero {
+  padding-bottom: clamp(1.5rem, 4vw, 2.25rem);
+  border-bottom: 1px solid var(--sponsor-border);
+}
+
+.heroIcon {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: 1.125rem;
+  place-items: center;
+  border-radius: .75rem;
+  background: hsl(var(--fd-primary) / .1);
+  color: var(--sponsor-accent);
+}
+
+.page h1 {
+  font-size: clamp(2.25rem, 6vw, 3.25rem);
+  line-height: 1.1;
+  letter-spacing: -.035em;
+}
+
+.page h2 {
+  font-size: 1.5rem;
+  line-height: 1.25;
+  letter-spacing: -.02em;
+}
+
+.hero p {
+  max-width: 36rem;
+  margin-top: .85rem;
+  color: var(--sponsor-muted);
+  font-size: clamp(1rem, 2vw, 1.125rem);
+  line-height: 1.6;
+}
+
+.textLink,
+.inlineLink,
+.platformGrid a {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  border-radius: .25rem;
+}
+
+.textLink svg,
+.inlineLink svg,
+.platformGrid svg {
+  flex: none;
+}
+
+.textLink {
+  min-height: 2rem;
+  margin-top: .65rem;
+  color: var(--sponsor-link);
+  font-size: .875rem;
+  font-weight: 600;
+}
+
+.textLink:hover,
+.inlineLink:hover {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.page .hallGrid,
+.page .rosterGrid {
+  display: grid;
+  gap: .625rem;
+  margin-top: .875rem;
+}
+
+.honoree,
+.supporter,
+.empty {
+  border: 1px solid var(--sponsor-border);
+  border-radius: .75rem;
+  background: var(--sponsor-card);
+}
+
+.honoree,
+.supporter {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .625rem .75rem;
+}
+
+.honoree {
+  align-items: flex-start;
+  padding: 1rem;
+}
+
+.avatar {
+  position: relative;
+  display: grid;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--sponsor-border);
+  border-radius: 50%;
+  background: hsl(var(--fd-secondary));
+  color: hsl(var(--fd-secondary-foreground));
+  font-size: .8125rem;
+  font-weight: 600;
+}
+
+.avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.identity {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: .9375rem;
+  font-weight: 600;
+}
+
+.identity .detail {
+  margin-top: .15rem;
+  color: var(--sponsor-muted);
+  font-size: .8125rem;
+  font-weight: 400;
+}
+
+.page .empty {
+  margin-top: .875rem;
+  padding: 1rem;
+  color: var(--sponsor-muted);
+  font-size: .875rem;
+  line-height: 1.6;
+}
+
+.tier {
+  margin-top: 1.5rem;
+}
+
+.tier h3,
+.articles h2 {
+  font-size: 1rem;
+}
+
+.articles {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--sponsor-border);
+}
+
+.articles ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.25rem;
+  margin-top: .65rem;
+  color: var(--sponsor-muted);
+  font-size: .875rem;
+}
+
+.callout {
+  padding: clamp(1.125rem, 4vw, 1.75rem);
+  border: 1px solid color-mix(in srgb, var(--sponsor-accent) 25%, var(--sponsor-border));
+  border-radius: 1rem;
+  background: hsl(var(--fd-primary) / .05);
+}
+
+.callout > p {
+  margin-top: .5rem;
+  color: var(--sponsor-muted);
+  font-size: .9375rem;
+  line-height: 1.6;
+}
+
+.page .platformGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: .5rem;
+  margin-top: 1rem;
+}
+
+.platformGrid a {
+  width: 100%;
+  min-height: 2.75rem;
+  justify-content: space-between;
+  padding: .55rem .75rem;
+  border: 1px solid var(--sponsor-border);
+  border-radius: .5rem;
+  background: hsl(var(--fd-background));
+  font-size: .875rem;
+  font-weight: 600;
+}
+
+.platformGrid a:hover {
+  border-color: var(--sponsor-accent);
+}
+
+@media (min-width: 40rem) {
+  .hallGrid,
+  .rosterGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 56rem) {
+  .rosterGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

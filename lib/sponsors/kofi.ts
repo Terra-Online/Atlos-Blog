@@ -1,0 +1,99 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
+import { identifier, rankMap, record, type SponsorsEnv } from './model';
+
+const maxBodyBytes = 64 * 1024;
+
+async function readPayload(request: Request) {
+  const reader = request.body?.getReader();
+  if (!reader) return;
+  const buffer = new Uint8Array(maxBodyBytes);
+  let bytes = 0;
+  try {
+    while (true) {
+      const chunk = await reader.read();
+      if (chunk.done) break;
+      if (bytes + chunk.value.byteLength > maxBodyBytes) {
+        await reader.cancel();
+        return;
+      }
+      buffer.set(chunk.value, bytes);
+      bytes += chunk.value.byteLength;
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const form = new URLSearchParams(new TextDecoder().decode(buffer.subarray(0, bytes)));
+  const entries = form.getAll('data');
+  return entries.length === 1 ? record(JSON.parse(entries[0])) : undefined;
+}
+
+function tokenMatches(actual: unknown, expected: string) {
+  if (typeof actual !== 'string') return false;
+  const digest = (value: string) => createHash('sha256').update(value).digest();
+  return timingSafeEqual(digest(actual), digest(expected));
+}
+
+function paymentRank(payload: Record<string, unknown>, membershipTiers: Map<string, number>) {
+  if (payload.is_public !== true) return null;
+  if (payload.type === 'Subscription' && typeof payload.tier_name === 'string') {
+    return membershipTiers.get(payload.tier_name.trim()) ?? null;
+  }
+  if (payload.type !== 'Donation' || payload.currency !== 'USD'
+    || typeof payload.amount !== 'string' || !/^\d+(\.\d{1,2})?$/.test(payload.amount)) return null;
+
+  const amount = Number(payload.amount);
+  if (!Number.isFinite(amount) || amount < 5) return null;
+  if (amount >= 15) return 2;
+  if (amount >= 7) return 1;
+  return 0;
+}
+
+export async function handleKofi(request: Request, env: SponsorsEnv): Promise<Response> {
+  const { SPONSORS_DB: db, KOFI_VERIFICATION_TOKEN: token, KOFI_MEMBERSHIP_TIERS: mapping } = env;
+  if (!db || !token?.trim() || mapping === undefined) return new Response(null, { status: 503 });
+
+  let membershipTiers: Map<string, number>;
+  try {
+    membershipTiers = rankMap(mapping);
+  } catch {
+    return new Response(null, { status: 503 });
+  }
+
+  if (request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase() !== 'application/x-www-form-urlencoded') {
+    return new Response(null, { status: 415 });
+  }
+
+  let payload;
+  try {
+    payload = await readPayload(request);
+  } catch {
+    return new Response(null, { status: 400 });
+  }
+  if (!payload) return new Response(null, { status: 400 });
+  if (!tokenMatches(payload.verification_token, token)) return new Response(null, { status: 401 });
+  if (payload.type !== 'Donation' && payload.type !== 'Subscription') return new Response(null, { status: 200 });
+
+  const transaction = payload.kofi_transaction_id;
+  const message = payload.message_id;
+  const transactionId = identifier(transaction) ? transaction : null;
+  const messageId = identifier(message) ? message : null;
+  if ((transaction != null && !transactionId) || (message != null && !messageId)
+    || (!transactionId && !messageId) || typeof payload.is_public !== 'boolean') {
+    return new Response(null, { status: 400 });
+  }
+
+  const sourceId = transactionId ? `transaction:${transactionId}` : `message:${messageId}`;
+  try {
+    // Either provider ID can deduplicate a retry. Once private, a payment stays ineligible.
+    await db.prepare(`
+      INSERT INTO sponsor_kofi_payments (source_id, transaction_id, message_id, rank) VALUES (?, ?, ?, ?)
+      ON CONFLICT DO UPDATE SET
+        transaction_id = COALESCE(sponsor_kofi_payments.transaction_id, excluded.transaction_id),
+        message_id = COALESCE(sponsor_kofi_payments.message_id, excluded.message_id),
+        rank = CASE WHEN ? THEN NULL ELSE sponsor_kofi_payments.rank END
+    `).bind(sourceId, transactionId, messageId, paymentRank(payload, membershipTiers), payload.is_public ? 0 : 1).run();
+  } catch {
+    return new Response(null, { status: 503 });
+  }
+  return new Response(null, { status: 200 });
+}

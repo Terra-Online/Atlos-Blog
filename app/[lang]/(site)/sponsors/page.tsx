@@ -1,44 +1,168 @@
-import { ContentIndex } from '@/app/components/content-index';
-import { sponsorsSource } from '@/lib/source';
-import type { ReactNode } from 'react';
+import { ArrowDown, ArrowRight, ArrowUpRight, Heart } from 'lucide-react';
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { i18n, sectionLabels } from '@/lib/i18n';
+import { communitySource, sponsorsSource } from '@/lib/source';
+import { getSponsorsEnv } from '@/lib/sponsors/cloudflare';
+import { providers as sponsorPlatforms, tiers, type Provider } from '@/lib/sponsors/model';
+import { getPublicSponsors } from '@/lib/sponsors/store';
+import { copy, hallOfFame, platforms, tierNames } from './content';
+import styles from './page.module.css';
 
-const copy: Record<string, { title: string; subtitle: string }> = {
-  en: {
-    title: 'Sponsors',
-    subtitle: 'Meet the individuals and organizations who make this project possible.',
-  },
-  'zh-cn': {
-    title: '赞助者',
-    subtitle: '感谢支持本项目的个人与组织。',
-  },
-  'zh-hk': {
-    title: '贊助者',
-    subtitle: '感謝支持本項目的個人與組織。',
-  },
-  ja: {
-    title: 'スポンサー',
-    subtitle: 'このプロジェクトを支えてくださる個人・組織のご紹介。',
-  },
-  ko: {
-    title: '후원자',
-    subtitle: '이 프로젝트를 가능하게 하는 개인과 단체를 소개합니다.',
-  },
-  ru: {
-    title: 'Спонсоры',
-    subtitle: 'Люди и организации, благодаря которым существует этот проект.',
-  },
-};
+export const dynamic = 'force-dynamic';
 
-export default async function SponsorsPage({
-  params,
-}: {
-  params: Promise<{ lang: string }>;
-}): Promise<ReactNode> {
+type Props = { params: Promise<{ lang: string }> };
+type Locale = keyof typeof copy;
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
-  const text = copy[lang] ?? copy.en;
-  const pages = sponsorsSource
-    .getPages(lang)
-    .sort((a, b) => a.data.title.localeCompare(b.data.title));
+  const locale = lang as Locale;
+  return {
+    title: sectionLabels.sponsors[locale] ?? sectionLabels.sponsors.en,
+    description: (copy[locale] ?? copy.en).intro,
+  };
+}
 
-  return <ContentIndex title={text.title} subtitle={text.subtitle} pages={pages} />;
+async function readRoster() {
+  const { SPONSORS_DB: db } = getSponsorsEnv();
+  if (!db) return [];
+  try {
+    return await getPublicSponsors(db);
+  } catch {
+    console.error('Could not read the public sponsor roster.');
+    return [];
+  }
+}
+
+function Avatar({ alias, avatar, locale }: { alias: string; avatar?: string; locale: Locale }) {
+  const segmenter = new Intl.Segmenter(locale);
+  const initials = alias.trim().split(/\s+/u).slice(0, 2)
+    .map((word) => segmenter.segment(word).containing(0)?.segment ?? '')
+    .join('').toLocaleUpperCase(locale);
+
+  return (
+    <span aria-hidden className={styles.avatar}>
+      {initials}
+      {avatar && <img src={avatar} alt="" width={40} height={40} loading="lazy" />}
+    </span>
+  );
+}
+
+export default async function SponsorsPage({ params }: Props) {
+  const { lang } = await params;
+  const locale = lang as Locale;
+  const text = copy[locale] ?? copy.en;
+  const roster = await readRoster();
+  const articleSlugs = new Set(
+    [...sponsorsSource.getPages(), ...sponsorsSource.getPages(lang)].map((article) => article.slugs.join('/')),
+  );
+  const resolveArticle = (source: typeof sponsorsSource, slugs: string[]) => {
+    const page = source.getPage(slugs, lang);
+    return page?.missingTranslation ? source.getPage(slugs, page.sourceLocale) : page;
+  };
+  const articles = [...articleSlugs].map((slug) => resolveArticle(sponsorsSource, slug.split('/')));
+  const guide = resolveArticle(communitySource, ['support-us']);
+  const defaultPrefix = `/${i18n.defaultLanguage}`;
+  const canonicalUrl = (url: string) => url.startsWith(`${defaultPrefix}/`) ? url.slice(defaultPrefix.length) : url;
+  const platformName = (provider: Provider) => provider === 'afdian'
+    ? text.afdian
+    : platforms[provider].name;
+
+  return (
+    <main className={styles.page}>
+      <header className={styles.hero}>
+        <div className={styles.heroIcon}>
+          <Heart aria-hidden size={21} />
+        </div>
+        <h1>{sectionLabels.sponsors[locale]}</h1>
+        <p>{text.intro}</p>
+        <a href="#sponsor-us" className={styles.textLink}>
+          {text.sponsor} <ArrowDown aria-hidden size={16} />
+        </a>
+      </header>
+
+      {hallOfFame.length > 0 && (
+        <section id="hall-of-fame" aria-labelledby="hall-title">
+          <h2 id="hall-title">{text.hall}</h2>
+          <ul className={styles.hallGrid}>
+            {hallOfFame.map(({ name, avatar, note, href }) => {
+              const description = note?.[locale] ?? note?.en;
+              return (
+                <li key={name} className={styles.honoree}>
+                  <Avatar alias={name} avatar={avatar} locale={locale} />
+                  <div className={styles.identity}>
+                    {href ? (
+                      <a href={href} className={styles.inlineLink}>
+                        {name} <ArrowUpRight aria-hidden size={14} />
+                      </a>
+                    ) : <p dir="auto">{name}</p>}
+                    {description && <p className={styles.detail}>{description}</p>}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
+      <section id="supporters" aria-labelledby="supporters-title">
+        <h2 id="supporters-title">{text.roster}</h2>
+        {roster.length === 0 && (
+          <p className={styles.empty}>{text.empty}</p>
+        )}
+        {[...tiers].reverse().map((tier) => {
+          const group = roster.filter((sponsor) => sponsor.tier === tier);
+          if (!group.length) return null;
+          return (
+            <div key={tier} className={styles.tier}>
+              <h3>{tier === 'general' ? text.general : tierNames[tier]}</h3>
+              <ul className={styles.rosterGrid}>
+                {group.map(({ alias, providers }, index) => (
+                  <li key={index} className={styles.supporter}>
+                    <Avatar alias={alias} locale={locale} />
+                    <div className={styles.identity}>
+                      <p dir="auto">{alias}</p>
+                      <p className={styles.detail}>{providers.map(platformName).join(' · ')}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+      </section>
+
+      <section aria-labelledby="articles-title" className={styles.articles}>
+        <h2 id="articles-title">{text.articles}</h2>
+        <ul>
+          {articles.map((article) => article && (
+            <li key={article.url}>
+              <Link href={canonicalUrl(article.url)} className={styles.inlineLink}>
+                {article.data.title} <ArrowRight aria-hidden size={14} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="sponsor-us" aria-labelledby="sponsor-title" className={styles.callout}>
+        <h2 id="sponsor-title">{text.sponsor}</h2>
+        <p>{text.funding}</p>
+        <ul className={styles.platformGrid}>
+          {sponsorPlatforms.map((provider) => (
+            <li key={provider}>
+              <a href={platforms[provider].href}>
+                {platformName(provider)} <ArrowUpRight aria-hidden size={14} />
+              </a>
+            </li>
+          ))}
+        </ul>
+        {guide && (
+          <Link href={canonicalUrl(guide.url)} className={styles.textLink}>
+            {text.guide} <ArrowRight aria-hidden size={14} />
+          </Link>
+        )}
+      </section>
+    </main>
+  );
 }

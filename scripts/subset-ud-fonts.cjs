@@ -6,6 +6,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const contentRoot = path.resolve(process.cwd(), 'content');
+const sponsorCopy = path.resolve(process.cwd(), 'app/[lang]/(site)/sponsors/content.ts');
 const sourceDir = path.resolve(process.cwd(), process.env.UD_FONT_SOURCE_DIR || 'public/fonts/UD');
 const outputDir = path.resolve(process.cwd(), process.env.UD_FONT_SUBSET_DIR || 'public/fonts/UD_subset');
 const pyftsubset = process.env.PYFTSUBSET_BIN || 'pyftsubset';
@@ -79,7 +80,7 @@ fs.mkdirSync(outputDir, { recursive: true });
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'oem-ud-subset-'));
 const contentFiles = collectMarkdownFiles(contentRoot);
 const contentText = uniqueText(
-  `${commonText}\n${contentFiles
+  `${commonText}\n${fs.readFileSync(sponsorCopy, 'utf8')}\n${contentFiles
     .sort((a, b) => a.localeCompare(b))
     .map((file) => fs.readFileSync(file, 'utf8'))
     .join('\n')}`,

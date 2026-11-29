@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { i18n } from './lib/i18n';
 
-const defaultLocale = 'en';
-const locales = ['zh-hk', 'en', 'zh-cn', 'ja', 'ko', 'ru'];
+const { defaultLanguage: defaultLocale, languages: locales } = i18n;
 
 function isBypassPath(pathname: string) {
   return (
@@ -31,6 +31,13 @@ export function middleware(request: NextRequest) {
   const prefixedLocale = locales.find(
     (locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`),
   );
+
+  const localePrefix = prefixedLocale ? `/${prefixedLocale}` : '';
+  if (pathname === `${localePrefix}/community/supporters`) {
+    const url = request.nextUrl.clone();
+    url.pathname = prefixedLocale && prefixedLocale !== defaultLocale ? `${localePrefix}/sponsors` : '/sponsors';
+    return NextResponse.redirect(url, 308);
+  }
 
   if (prefixedLocale && pathname === `/${prefixedLocale}/home`) {
     const url = request.nextUrl.clone();
