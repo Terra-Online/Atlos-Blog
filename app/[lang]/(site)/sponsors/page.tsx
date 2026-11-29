@@ -4,9 +4,9 @@ import Link from 'next/link';
 import { i18n, sectionLabels } from '@/lib/i18n';
 import { communitySource, sponsorsSource } from '@/lib/source';
 import { getSponsorsEnv } from '@/lib/sponsors/cloudflare';
-import { providers as sponsorPlatforms, tiers, type Provider } from '@/lib/sponsors/model';
+import { providers as sponsorPlatforms, type Provider } from '@/lib/sponsors/model';
 import { getPublicSponsors } from '@/lib/sponsors/store';
-import { copy, hallOfFame, platforms, tierNames } from './content';
+import { copy, hallOfFame, platforms } from './content';
 import styles from './page.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -43,7 +43,7 @@ function Avatar({ alias, avatar, locale }: { alias: string; avatar?: string; loc
   return (
     <span aria-hidden className={styles.avatar}>
       {initials}
-      {avatar && <img src={avatar} alt="" width={40} height={40} loading="lazy" />}
+      {avatar && <img src={avatar} alt="" width={40} height={40} loading="lazy" decoding="async" referrerPolicy="no-referrer" />}
     </span>
   );
 }
@@ -107,29 +107,33 @@ export default async function SponsorsPage({ params }: Props) {
 
       <section id="supporters" aria-labelledby="supporters-title">
         <h2 id="supporters-title">{text.roster}</h2>
-        {roster.length === 0 && (
+        {roster.length === 0 ? (
           <p className={styles.empty}>{text.empty}</p>
-        )}
-        {[...tiers].reverse().map((tier) => {
-          const group = roster.filter((sponsor) => sponsor.tier === tier);
-          if (!group.length) return null;
-          return (
-            <div key={tier} className={styles.tier}>
-              <h3>{tier === 'general' ? text.general : tierNames[tier]}</h3>
-              <ul className={styles.rosterGrid}>
-                {group.map(({ alias, providers }, index) => (
-                  <li key={index} className={styles.supporter}>
-                    <Avatar alias={alias} locale={locale} />
+        ) : (
+          <ul className={styles.avatarWall}>
+            {roster.map(({ alias, avatar, amount, providers }, index) => {
+              const label = amount && new Intl.NumberFormat(locale, {
+                style: 'currency',
+                currency: amount.currency,
+                minimumFractionDigits: Number.isInteger(amount.value) ? 0 : undefined,
+              }).format(amount.value);
+              return (
+                <li key={index}>
+                  <details name="sponsor-avatar" className={styles.supporter}>
+                    <summary aria-label={label ? `${alias}, ${label}` : alias} title={alias}>
+                      <Avatar alias={alias} avatar={avatar} locale={locale} />
+                      {label && <span className={styles.amount} dir="auto">{label}</span>}
+                    </summary>
                     <div className={styles.identity}>
                       <p dir="auto">{alias}</p>
                       <p className={styles.detail}>{providers.map(platformName).join(' · ')}</p>
                     </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          );
-        })}
+                  </details>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </section>
 
       <section aria-labelledby="articles-title" className={styles.articles}>

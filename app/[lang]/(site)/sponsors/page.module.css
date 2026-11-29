@@ -100,31 +100,98 @@
 }
 
 .page .hallGrid,
-.page .rosterGrid {
-  display: grid;
+.page .avatarWall {
   gap: .625rem;
   margin-top: .875rem;
 }
 
+.hallGrid {
+  display: grid;
+}
+
+.avatarWall {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.avatarWall > li {
+  max-inline-size: 100%;
+}
+
 .honoree,
-.supporter,
 .empty {
   border: 1px solid var(--sponsor-border);
   border-radius: .75rem;
   background: var(--sponsor-card);
 }
 
-.honoree,
-.supporter {
+.honoree {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: .75rem;
-  padding: .625rem .75rem;
+  padding: 1rem;
 }
 
-.honoree {
-  align-items: flex-start;
-  padding: 1rem;
+.supporter summary {
+  display: grid;
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  cursor: pointer;
+  list-style: none;
+}
+
+.avatarWall:has(.amount) summary {
+  min-inline-size: 3.75rem;
+  grid-template-rows: 1.25rem 2.75rem;
+  row-gap: .375rem;
+  padding-inline: .125rem;
+}
+
+.avatarWall:has(.amount) summary .avatar {
+  grid-row: 2;
+  justify-self: start;
+}
+
+.amount {
+  grid-row: 1;
+  place-self: end;
+  padding: .125rem .375rem;
+  border: 1px solid color-mix(in srgb, var(--sponsor-accent) 28%, var(--sponsor-border));
+  border-radius: 999px;
+  background: hsl(var(--fd-primary) / .075);
+  color: var(--sponsor-link);
+  font-size: .6875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.supporter summary::-webkit-details-marker {
+  display: none;
+}
+
+.supporter summary:focus-visible {
+  outline: 2px solid var(--sponsor-accent);
+  outline-offset: 2px;
+}
+
+.supporter summary:hover .avatar,
+.supporter[open] .avatar {
+  border-color: var(--sponsor-accent);
+}
+
+.supporter[open] {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding-inline-end: .75rem;
+  border-radius: 1.4rem;
+  background: var(--sponsor-card);
 }
 
 .avatar {
@@ -173,11 +240,6 @@
   line-height: 1.6;
 }
 
-.tier {
-  margin-top: 1.5rem;
-}
-
-.tier h3,
 .articles h2 {
   font-size: 1rem;
 }
@@ -234,14 +296,7 @@
 }
 
 @media (min-width: 40rem) {
-  .hallGrid,
-  .rosterGrid {
+  .hallGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 56rem) {
-  .rosterGrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

@@ -6,7 +6,13 @@ export type Provider = typeof providers[number];
 export type PollingProvider = Exclude<Provider, 'kofi'>;
 
 export type Entitlement = { sourceId: string; rank: number };
-export type Sponsor = { alias: string; tier: Tier; providers: Provider[] };
+export type Sponsor = {
+  alias: string;
+  avatar?: string;
+  amount?: { value: number; currency: string };
+  tier: Tier;
+  providers: Provider[];
+};
 
 export interface SponsorsEnv {
   SPONSORS_DB?: D1Database;

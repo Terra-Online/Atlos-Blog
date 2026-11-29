@@ -12,6 +12,7 @@ import { syncSponsors } from '../lib/sponsors/sync';
 function dbForTest() {
   const sql = new DatabaseSync(':memory:');
   sql.exec(readFileSync('migrations/0001_sponsors.sql', 'utf8'));
+  sql.exec(readFileSync('migrations/0002_sponsor_display.sql', 'utf8'));
   function prepare(query: string, args: SQLInputValue[] = []) {
     const stmt = sql.prepare(query);
     return {
@@ -224,17 +225,32 @@ test('Ko-fi authenticates, deduplicates both IDs, and suppresses private and uns
 test('public projection requires approval and merges only explicit links, choosing the highest rank', async () => {
   const { sql, db } = dbForTest();
   sql.exec(`
-    INSERT INTO sponsor_people VALUES ('person-one', 'Shared alias'), ('person-two', 'Shared alias'), ('person-three', 'Private');
+    INSERT INTO sponsor_people (id, public_alias, public_avatar_url) VALUES
+      ('person-one', 'Shared alias', 'https://example.invalid/approved.png'),
+      ('person-two', 'Shared alias', '//example.invalid/unapproved-url.png'),
+      ('person-three', 'Private', 'https://example.invalid/private.png');
+    INSERT INTO sponsor_people (id, public_alias) VALUES ('legacy-person', 'Without avatar');
     INSERT INTO sponsor_links VALUES ('afdian', 'afdian1', 'person-one'), ('patreon', 'patreon1', 'person-one'),
-      ('afdian', 'afdian2', 'person-two'), ('kofi', 'transaction:private', 'person-three');
+      ('afdian', 'afdian2', 'person-two'), ('kofi', 'transaction:private', 'person-three'),
+      ('afdian', 'legacy', 'legacy-person');
     INSERT INTO sponsor_poll_members VALUES ('afdian', 'afdian1', 1), ('patreon', 'patreon1', 4),
-      ('afdian', 'afdian2', 0), ('afdian', 'unapproved', 4);
+      ('afdian', 'afdian2', 0), ('afdian', 'unapproved', 4), ('afdian', 'legacy', 0);
     INSERT INTO sponsor_kofi_payments (source_id, transaction_id) VALUES ('transaction:private', 'private');
+    UPDATE sponsor_people SET public_amount = 39, public_currency = 'CNY' WHERE id = 'person-one';
+    UPDATE sponsor_people SET public_amount = 88.50 WHERE id = 'person-two';
+    UPDATE sponsor_people SET public_amount = 999, public_currency = 'USD' WHERE id = 'person-three';
   `);
   assert.deepEqual(await getPublicSponsors(db), [
-    { alias: 'Shared alias', tier: 'priestess', providers: ['afdian', 'patreon'] },
+    {
+      alias: 'Shared alias', avatar: 'https://example.invalid/approved.png',
+      amount: { value: 39, currency: 'CNY' }, tier: 'priestess', providers: ['afdian', 'patreon'],
+    },
     { alias: 'Shared alias', tier: 'general', providers: ['afdian'] },
+    { alias: 'Without avatar', tier: 'general', providers: ['afdian'] },
   ]);
   sql.exec("DELETE FROM sponsor_people WHERE id = 'person-one'");
-  assert.deepEqual(await getPublicSponsors(db), [{ alias: 'Shared alias', tier: 'general', providers: ['afdian'] }]);
+  assert.deepEqual(await getPublicSponsors(db), [
+    { alias: 'Shared alias', tier: 'general', providers: ['afdian'] },
+    { alias: 'Without avatar', tier: 'general', providers: ['afdian'] },
+  ]);
 });

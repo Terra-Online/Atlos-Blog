@@ -63,6 +63,14 @@ export async function savePatreonTokens(
   if (result.meta.changes !== 1) throw new Error('Patreon token refresh lease expired.');
 }
 
+function publicAvatar(url: string | null) {
+  if (!url || /[\s\\]/u.test(url)) return;
+  if (url.startsWith('/') && !url.startsWith('//')) return url;
+
+  const parsed = URL.parse(url);
+  if (parsed?.protocol === 'https:' && !parsed.username && !parsed.password) return parsed.href;
+}
+
 export async function getPublicSponsors(db: D1Database): Promise<Sponsor[]> {
   const { results } = await db.prepare(`
     WITH entitlements AS (
@@ -70,19 +78,23 @@ export async function getPublicSponsors(db: D1Database): Promise<Sponsor[]> {
       UNION ALL
       SELECT 'kofi', source_id, rank FROM sponsor_kofi_payments WHERE rank IS NOT NULL
     )
-    SELECT people.public_alias AS alias, MAX(entitlements.rank) AS rank,
+    SELECT people.public_alias AS alias, people.public_avatar_url AS avatar,
+           people.public_amount AS amount, people.public_currency AS currency, MAX(entitlements.rank) AS rank,
            GROUP_CONCAT(DISTINCT entitlements.provider) AS providers
     FROM sponsor_people AS people
     JOIN sponsor_links AS links ON people.id = links.person_id
     JOIN entitlements ON links.provider = entitlements.provider AND links.source_id = entitlements.source_id
     GROUP BY people.id
-    ORDER BY people.public_alias COLLATE NOCASE, people.id
-  `).all<{ alias: string; rank: number; providers: string }>();
+    ORDER BY rank DESC, people.public_alias COLLATE NOCASE, people.id
+  `).all<{ alias: string; avatar: string | null; amount: number | null; currency: string | null; rank: number; providers: string }>();
 
   return results.map((row) => {
     const platforms = row.providers.split(',');
+    const avatar = publicAvatar(row.avatar);
     return {
       alias: row.alias,
+      ...(avatar ? { avatar } : {}),
+      ...(row.amount && row.currency ? { amount: { value: row.amount, currency: row.currency } } : {}),
       tier: tiers[row.rank],
       providers: providers.filter((provider) => platforms.includes(provider)),
     };
