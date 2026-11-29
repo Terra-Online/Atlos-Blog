@@ -1,4 +1,3 @@
-import { ArrowDown, ArrowRight, ArrowUpRight, Heart } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { i18n, sectionLabels } from '@/lib/i18n';
@@ -43,7 +42,7 @@ function Avatar({ alias, avatar, locale }: { alias: string; avatar?: string; loc
   return (
     <span aria-hidden className={styles.avatar}>
       {initials}
-      {avatar && <img src={avatar} alt="" width={40} height={40} loading="lazy" decoding="async" referrerPolicy="no-referrer" />}
+      {avatar && <img src={avatar} alt="" width={44} height={44} loading="lazy" decoding="async" referrerPolicy="no-referrer" />}
     </span>
   );
 }
@@ -71,14 +70,8 @@ export default async function SponsorsPage({ params }: Props) {
   return (
     <main className={styles.page}>
       <header className={styles.hero}>
-        <div className={styles.heroIcon}>
-          <Heart aria-hidden size={21} />
-        </div>
         <h1>{sectionLabels.sponsors[locale]}</h1>
         <p>{text.intro}</p>
-        <a href="#sponsor-us" className={styles.textLink}>
-          {text.sponsor} <ArrowDown aria-hidden size={16} />
-        </a>
       </header>
 
       {hallOfFame.length > 0 && (
@@ -92,9 +85,7 @@ export default async function SponsorsPage({ params }: Props) {
                   <Avatar alias={name} avatar={avatar} locale={locale} />
                   <div className={styles.identity}>
                     {href ? (
-                      <a href={href} className={styles.inlineLink}>
-                        {name} <ArrowUpRight aria-hidden size={14} />
-                      </a>
+                      <a href={href} className={styles.textLink}>{name}</a>
                     ) : <p dir="auto">{name}</p>}
                     {description && <p className={styles.detail}>{description}</p>}
                   </div>
@@ -105,12 +96,12 @@ export default async function SponsorsPage({ params }: Props) {
         </section>
       )}
 
-      <section id="supporters" aria-labelledby="supporters-title">
-        <h2 id="supporters-title">{text.roster}</h2>
+      <section id="supporters" aria-label={text.roster}>
+        {hallOfFame.length > 0 && <h2>{text.roster}</h2>}
         {roster.length === 0 ? (
           <p className={styles.empty}>{text.empty}</p>
         ) : (
-          <ul className={styles.avatarWall}>
+          <ul className={styles.avatarWall} role="list">
             {roster.map(({ alias, avatar, amount, providers }, index) => {
               const label = amount && new Intl.NumberFormat(locale, {
                 style: 'currency',
@@ -122,7 +113,7 @@ export default async function SponsorsPage({ params }: Props) {
                   <details name="sponsor-avatar" className={styles.supporter}>
                     <summary aria-label={label ? `${alias}, ${label}` : alias} title={alias}>
                       <Avatar alias={alias} avatar={avatar} locale={locale} />
-                      {label && <span className={styles.amount} dir="auto">{label}</span>}
+                      {label && <span className={styles.amount} dir="auto" title={label}>{label}</span>}
                     </summary>
                     <div className={styles.identity}>
                       <p dir="auto">{alias}</p>
@@ -136,18 +127,15 @@ export default async function SponsorsPage({ params }: Props) {
         )}
       </section>
 
-      <section aria-labelledby="articles-title" className={styles.articles}>
-        <h2 id="articles-title">{text.articles}</h2>
+      <nav aria-label={text.articles} className={styles.articles}>
         <ul>
           {articles.map((article) => article && (
             <li key={article.url}>
-              <Link href={canonicalUrl(article.url)} className={styles.inlineLink}>
-                {article.data.title} <ArrowRight aria-hidden size={14} />
-              </Link>
+              <Link href={canonicalUrl(article.url)} className={styles.textLink}>{article.data.title}</Link>
             </li>
           ))}
         </ul>
-      </section>
+      </nav>
 
       <section id="sponsor-us" aria-labelledby="sponsor-title" className={styles.callout}>
         <h2 id="sponsor-title">{text.sponsor}</h2>
@@ -155,16 +143,12 @@ export default async function SponsorsPage({ params }: Props) {
         <ul className={styles.platformGrid}>
           {sponsorPlatforms.map((provider) => (
             <li key={provider}>
-              <a href={platforms[provider].href}>
-                {platformName(provider)} <ArrowUpRight aria-hidden size={14} />
-              </a>
+              <a href={platforms[provider].href}>{platformName(provider)}</a>
             </li>
           ))}
         </ul>
         {guide && (
-          <Link href={canonicalUrl(guide.url)} className={styles.textLink}>
-            {text.guide} <ArrowRight aria-hidden size={14} />
-          </Link>
+          <Link href={canonicalUrl(guide.url)} className={styles.guide}>{text.guide}</Link>
         )}
       </section>
     </main>
