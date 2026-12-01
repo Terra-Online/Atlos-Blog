@@ -51,11 +51,13 @@ jobs:
       - name: Build (Next.js → OpenNext → Cloudflare Worker)
         run: pnpm exec opennextjs-cloudflare build
 
-      - name: Deploy to Cloudflare Workers
-        run: pnpm exec opennextjs-cloudflare deploy
+      - name: Deploy to Cloudflare Workers and purge the announcements cache
+        run: pnpm run deploy:built
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_BLOG_CACHE_API_TOKEN: ${{ secrets.CF_BLOG_CACHE_API_TOKEN }}
+          CF_BLOG_CACHE_ZONE_ID: ${{ vars.CF_BLOG_CACHE_ZONE_ID }}
 
       - name: Remove temporary font inputs and credentials
         if: always()

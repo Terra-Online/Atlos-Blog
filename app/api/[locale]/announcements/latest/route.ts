@@ -1,10 +1,9 @@
 import { NextResponse } from 'next/server';
 import { i18n } from '@/lib/i18n';
+import { ANNOUNCEMENTS_CACHE_CONTROL } from '../cache';
 import metaData from '../meta.json';
 
 export const dynamicParams = false;
-
-const CACHE_CONTROL = 'public, max-age=0, s-maxage=31536000, stale-while-revalidate=604800';
 
 type LocaleMeta = {
   latestId: string | null;
@@ -53,7 +52,7 @@ export async function GET(
         headers: {
           'Access-Control-Allow-Origin': '*',
           'Access-Control-Allow-Methods': 'GET',
-          'Cache-Control': CACHE_CONTROL,
+          'Cache-Control': ANNOUNCEMENTS_CACHE_CONTROL,
         },
       },
     );

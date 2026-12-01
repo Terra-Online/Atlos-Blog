@@ -1,4 +1,3 @@
-const locales = ['en', 'zh-cn', 'zh-hk', 'ja', 'ko'];
 const fs = require('fs');
 const path = require('path');
 
@@ -35,52 +34,11 @@ const localEnv = loadDevVars();
 const env = { ...localEnv, ...process.env };
 const configuredZoneId = env.CLOUDFLARE_ZONE_ID || env.CF_ZONE_ID || env.CF_BLOG_CACHE_ZONE_ID;
 const apiToken = env.CF_BLOG_CACHE_API_TOKEN || env.CLOUDFLARE_API_TOKEN || env.CF_API_TOKEN;
-const origin = (env.ANNOUNCEMENT_CACHE_ORIGIN || 'https://blog.opendfieldmap.org').replace(/\/+$/, '');
+const origin = new URL(env.ANNOUNCEMENT_CACHE_ORIGIN || 'https://blog.opendfieldmap.org');
 const zoneName =
   env.CF_BLOG_CACHE_ZONE_NAME ||
   env.CLOUDFLARE_ZONE_NAME ||
-  new URL(origin).hostname.split('.').slice(-2).join('.');
-
-const files = locales.flatMap((locale) => [
-  `${origin}/api/${locale}/announcements/latest`,
-  `${origin}/api/${locale}/announcements`,
-]);
-
-function readGeneratedLatestIds() {
-  const metadata = JSON.parse(fs.readFileSync(generatedMetaPath, 'utf8'));
-  return Object.fromEntries(
-    locales.map((locale) => [locale, metadata.locales?.[locale]?.latestId ?? null]),
-  );
-}
-
-async function readRemoteLatestIds() {
-  const entries = await Promise.all(locales.map(async (locale) => {
-    const response = await fetch(`${origin}/api/${locale}/announcements/latest`, {
-      headers: { Accept: 'application/json' },
-    });
-    const body = await response.json().catch(() => null);
-    if (!response.ok || !body || typeof body !== 'object') {
-      throw new Error(`Failed to read remote latest announcement for ${locale} (HTTP ${response.status}).`);
-    }
-    return [locale, typeof body.latestId === 'string' ? body.latestId : null];
-  }));
-
-  return Object.fromEntries(entries);
-}
-
-async function hasNewAnnouncement() {
-  const generated = readGeneratedLatestIds();
-  const remote = await readRemoteLatestIds();
-  const changedLocales = locales.filter((locale) => generated[locale] !== remote[locale]);
-
-  if (changedLocales.length === 0) {
-    console.log('announcement latest IDs unchanged; skipping cache purge');
-    return false;
-  }
-
-  console.log(`new announcement detected for locale(s): ${changedLocales.join(', ')}`);
-  return true;
-}
+  origin.hostname.split('.').slice(-2).join('.');
 
 async function resolveZoneId() {
   if (configuredZoneId) return configuredZoneId;
@@ -102,11 +60,18 @@ async function resolveZoneId() {
   return body.result[0].id;
 }
 
-async function purgeCache() {
+async function main() {
   if (!apiToken) {
     throw new Error('Missing CF_BLOG_CACHE_API_TOKEN, CLOUDFLARE_API_TOKEN, or CF_API_TOKEN.');
   }
 
+  const metadata = JSON.parse(fs.readFileSync(generatedMetaPath, 'utf8'));
+  const locales = Object.keys(metadata.locales ?? {});
+  if (typeof metadata.version !== 'string' || !metadata.version || locales.length === 0) {
+    throw new Error('Missing announcement version or locales. Run pnpm run generate:announcements.');
+  }
+  // One prefix evicts the list, latest metadata and all query-string variants.
+  const prefixes = locales.map((locale) => `${origin.host}/api/${locale}/announcements`);
   const zoneId = await resolveZoneId();
   const response = await fetch(`https://api.cloudflare.com/client/v4/zones/${zoneId}/purge_cache`, {
     method: 'POST',
@@ -114,7 +79,7 @@ async function purgeCache() {
       Authorization: `Bearer ${apiToken}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ files }),
+    body: JSON.stringify({ prefixes }),
   });
 
   const body = await response.json().catch(() => null);
@@ -125,12 +90,7 @@ async function purgeCache() {
     process.exit(1);
   }
 
-  console.log(`purged ${files.length} announcement cache URLs`);
-}
-
-async function main() {
-  if (!(await hasNewAnnouncement())) return;
-  await purgeCache();
+  console.log(`purged announcement cache for ${metadata.version} (${locales.join(', ')})`);
 }
 
 main().catch((error) => {

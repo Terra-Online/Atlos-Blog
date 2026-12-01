@@ -61,3 +61,27 @@ CI installs the pinned font tools, downloads complete sources to its temporary
 checkout, and builds fresh subsets. It does not commit fonts, cache them, or
 upload them as GitHub artifacts. An always-run cleanup removes the downloaded
 fonts, subsets and temporary credentials after the job.
+
+## Announcement cache
+
+`/api/<locale>/announcements/latest` exposes the generated content hash as
+`version`. This changes when published content changes, including edits under
+the same `latestId`. The announcement list serves the current release for any
+`?v=` value. Both endpoints require browser revalidation and allow up to 60
+seconds of edge caching.
+
+Local and GitHub Actions deployments purge the locale prefixes from generated
+metadata after every successful Worker deployment. The first deployment with
+this policy also evicts existing entries with the old one-year edge TTL,
+including cached `?v=` requests. The zone's announcement cache rules must honor
+the origin TTL. Verify the short response header and the generated `version` on
+`/latest` after rollout, including the Russian endpoint, and check the list
+with the current `?v=` value.
+
+Set `CF_BLOG_CACHE_API_TOKEN` in the environment or `.dev.vars` locally, or as
+an Actions secret, if `CLOUDFLARE_API_TOKEN` lacks Cache Purge permission for the
+blog zone. `CF_BLOG_CACHE_ZONE_ID` can be set in the same local environment or
+as an Actions variable. Without that ID, the token also needs Zone Read for
+zone lookup. If deployment succeeds and the purge fails, fix the credentials
+and rerun `pnpm run purge:announcements-cache` using the deployed release's
+generated metadata.
