@@ -1,6 +1,15 @@
 {
   "ja": [
     {
+      "id": "update-26Nov-1",
+      "title": "箱庭プレビューアップデート",
+      "description": "Ver.1.7 更新情報｜箱庭プレビュー、提案フォーム、使いやすさの改善。",
+      "content": "いつも終末地マップ集をご利用、ご支援いただき、誠にありがとうございます。今回のアップデートでは、新機能「**箱庭プレビュー**」を公開し、サイドバー左下に「**ご提案**」を追加しました。あわせて、普段の使いやすさも改善しています。\n\n## 箱庭プレビュー\n\n![図1：箱庭プレビューとレイヤーの切り替え](https://blog.opendfieldmap.org/blogs/announcements/26Nov/fig1.webp)\n\nゲーム内のマップに加え、レイヤー選択から衛星マップや3Dプレビューに切り替えられるようになりました。3Dプレビューには「エリア」「地形」「ジオラマ」の3つのモードがあります。対応するポイントの詳細で「**箱庭プレビュー**」を選ぶと、その地点を直接表示できます。\n\n左ボタンでドラッグすると視点を回転し、中ボタンまたは右ボタンでドラッグすると平行移動できます。地名をクリックするとその場所に視点が移り、境界にある矢印から隣接エリアへ移動できます。「**標高**」のカラースケールでは、階層を切り替えたり、ドラッグして任意の高さを確認したりできます。凡例の項目をクリックすると、対応するラベルの表示を切り替えられます。\n\n![図2：衛星マップ](https://blog.opendfieldmap.org/blogs/announcements/26Nov/fig2.webp)\n\nエリアプレビューでも、ポイントは通常どおり操作できます。地形の裏にあるポイントは、実際の地形に沿って隠れます。移動するオーリレンや案内蝶、関連する宝箱の一部を選ぶと、立体的な移動経路や「**仕掛けの軌道**」を確認できます。「**位置同期**」をオンにすると、キャラクターの現在地がリアルタイムで表示され、その移動に追従します。\n\n## サイドバーから提案を送信\n\n![図3：サイドバーの提案フォームと返信通知](https://blog.opendfieldmap.org/blogs/announcements/26Nov/fig3.webp)\n\nマップのサイドバー下部（モバイル版ではドロワー下部）に「**ご提案**」を追加しました。不具合の報告や機能の提案を直接送信できます。本文は**最大500文字**で、**複数の画像を選択するか、スクリーンショットを直接貼り付けて**添付できます。\n\nログインの有無にかかわらず提案を送信でき、内容はOEMのDiscordフォーラムに公開されます。ログインしている場合は、投稿にOEM IDとニックネームも表示されます。アカウントに紐付いた提案にDiscordで返信があると、「**お知らせ**」に通知が届きます。通知内のリンクからDiscordの該当メッセージを開き、内容を確認したり、やり取りを続けたりできます。\n\n## その他の改善\n\n* **マップとサイドバー**\n\n  トップページを開くと、初期表示は「**メインマップ**」になります。保存済みのエリアごとのレイヤー設定は保持されます。デスクトップ版のサイドバーは初期状態で3列分の幅に開き、ポイントフィルターを見やすくしました。四号谷地の地表を表示する「**衛星モード**」の範囲も広がりました。\n* **アカウント、設定、コメント**\n\n  「**データとストレージ**」を「**環境設定**」にまとめ、アーカイブ収集状況のバックアップをインポートする際の不具合を修正しました。新規ユーザーが初めてニックネームを設定したあとのUID表示を修正し、モバイル版ユーザーセンターのレイアウトも改善しました。コメントエディターでは、テキストを選択すると書式設定ツールバーが表示されるようになり、クリックするまでネタバレを隠すこともできます。\n* **位置同期、お知らせ、読み込み速度**\n\n  平面マップでの「中央に固定」、転送後の追従、ゲームにログインしていない場合の案内を修正しました。「お知らせ」の未読判定も修正しています。また、日本語のエリア名や地名にふりがなを追加し、検索インデックス、3Dリソース、長いリストの読み込みを改善しました。\n\n---\n\n以上が今回の主なアップデート内容です。マップの利用中にご不明な点がある場合や、今回の機能についてご意見・ご提案がございましたら、お気軽にご連絡ください。",
+      "date": "2026-11-30",
+      "url": "https://blog.opendfieldmap.org/ja/blogs/announcements/26Nov/update-26Nov-1",
+      "locale": "ja"
+    },
+    {
       "id": "update-26Oct-1",
       "title": "コミュニティ機能アップデート",
       "description": "Ver.1.6 更新情報｜ユーザーセンター、リッチテキストコメント、コミュニティの多言語対応。",
@@ -44,18 +53,18 @@
       "date": "2026-07-16",
       "url": "https://blog.opendfieldmap.org/ja/blogs/announcements/26July/update-26July-1",
       "locale": "ja"
-    },
-    {
-      "id": "update-26June-1",
-      "title": "コミュニティ機能とマップ更新",
-      "description": "1.3 更新情報｜新規マーカー、公式マップ進捗インポート、クラウド同期、OEM画像データベース",
-      "content": "いつも終末地マップ集をご利用いただき、誠にありがとうございます。\n\n前バージョン期間中、終末地マップ集では **アカウントシステム** を正式に導入し、**リアルタイム位置同期、スクリーンショット投稿、公式マップ進捗インポート、クラウド同期** などの主要機能を実装しました。\n\n現在、OEM の登録ユーザー数は **1,200名を突破** しており、ユーザーの皆様から投稿されたスクリーンショットは、タロスII全域の **2,700を超える収集ポイント** をカバーしています。収集進捗を安全に保存するため、ぜひ OEM アカウントをご利用ください。\n\nVer.1.3 では、**ポイントコメント機能、複数画像投稿、ポイント収集統計、個人貢献ダッシュボード** などのコミュニティ機能を順次公開予定です。また、**トルコ語** および **ウクライナ語** にも対応します。\n\n終末地マップ集は、世界中のエンドフィールドプレイヤーにとって使いやすいマップツールを目指しています。より正確で快適な探索体験を提供できるよう、今後も改善を続けてまいります。OEM が少しでもお役に立てていると感じていただけましたら、ぜひ他のプレイヤーの皆様にもご紹介ください。\n\n以下では、最近のアップデート内容についてご紹介します。\n\n## ポイント更新\n\n### レイヤー表示機能\n\n下図のように、メインレイヤー以外に配置されたマーカーについて、所属レイヤーを表示できるようになりました。レイヤーバッジをクリックすると対応するレイヤーへ直接切り替えることができ、複雑なマップ構造での探索をより容易にします。\n\n![図1：レイヤー表示例](https://blog.opendfieldmap.org/blogs/announcements/26June/fig1.webp)\n\n### ポイント種別の追加\n\n最近追加された、または追加予定のポイントは以下の通りです。\n\n1. **「蔵剣谷」** の全ポイント\n2. 再出現する **「木箱」** ポイント\n3. 手動管理による **NPCショップ** の位置情報（予定）\n4. **「資源箱·封」解除用フラグメント** の位置情報（予定）\n\nポイントデータの整備にご協力いただける場合は、ぜひ [Discord サーバー](https://discord.gg/BFMAKZSUG7) にご参加ください。\n\n## 機能更新\n\n下図のように、最近 OEM Cloud を正式に有効化しました。クラウド同期は OEM アカウントの主要機能のひとつであり、**登録後に自動的に有効化され、ローカルデータを継続的に同期**します。これにより、複数のデバイスやブラウザ間でデータの整合性を維持できます。\n\nまた、必要に応じて複数デバイスの OEM データを統合できるほか、公式マップから既存の進捗をインポートすることも可能です。\n\n![図2：公式マップからのインポート](https://blog.opendfieldmap.org/blogs/announcements/26June/fig2.webp)\n![図3：競合データの統合](https://blog.opendfieldmap.org/blogs/announcements/26June/fig3.webp)\n\nスクリーンショット投稿機能およびアカウント登録機能については、過去の更新告知をご参照ください。\n\n---\n\n以上で今回のアップデート内容のご案内を終了します。ご意見・ご要望・不具合報告などがございましたら、以下の窓口よりお気軽にご連絡ください。\n\n* **Discord プレイヤーコミュニティ**：[Endfield Surveying Instituteに参加](https://discord.gg/BFMAKZSUG7)\n* **サポートおよびコンプライアンスチームのメールアドレス**：[support@opendfieldmap.org](mailto:support@opendfieldmap.org)\n* **プロジェクトのオープンソースリポジトリ**：[Atlos on GitHub](https://github.com/Terra-Online/Atlos)\n* **Bluesky 公式アカウント**：[Open Endfield Map をフォロー](https://bsky.app/profile/opendfieldmap.bsky.social)",
-      "date": "2026-06-05",
-      "url": "https://blog.opendfieldmap.org/ja/blogs/announcements/26June/update-26June-1",
-      "locale": "ja"
     }
   ],
   "ko": [
+    {
+      "id": "update-26Nov-1",
+      "title": "3D 미리보기 업데이트",
+      "description": "1.7 업데이트: 3D 미리보기, 제안 보내기, 사용 편의성 개선.",
+      "content": "항상 엔드필드 지도를 이용하고 응원해 주셔서 감사합니다. 이번 업데이트에서는 **3D 미리보기** 기능을 공개하고 사이드바 왼쪽 아래에 **제안** 버튼을 추가했습니다. 이와 함께 지도를 더 편하게 사용할 수 있도록 여러 기능을 개선했습니다.\n\n## 3D 미리보기\n\n![그림 1: 3D 미리보기와 레이어 전환](https://blog.opendfieldmap.org/blogs/announcements/26Nov/fig1.webp)\n\n이제 레이어 선택 메뉴에서 게임 내 지도 외에도 위성 지도와 3D 미리보기를 열 수 있습니다. 3D 미리보기에는 ‘지역’, ‘지형’, ‘디오라마’의 세 가지 모드가 있습니다. 지원되는 포인트의 상세 화면에서 ‘**3D 미리보기**’를 누르면 해당 위치로 바로 이동합니다.\n\n마우스 왼쪽 버튼으로 드래그하면 시점이 회전하고, 가운데 또는 오른쪽 버튼으로 드래그하면 화면이 이동합니다. 지명을 클릭해 해당 위치를 중심으로 볼 수 있고, 경계에 있는 화살표를 누르면 인접 지역으로 이동할 수 있습니다. ‘**고도**’ 색상 막대에서 층을 바꾸거나 막대를 드래그해 원하는 높이를 확인할 수 있습니다. 범례 항목을 클릭하면 해당 라벨의 표시 여부가 바뀝니다.\n\n![그림 2: 위성 지도](https://blog.opendfieldmap.org/blogs/announcements/26Nov/fig2.webp)\n\n지역 모드에서는 평소처럼 포인트를 조작할 수 있으며, 지형 뒤에 있는 포인트는 실제 지형에 가려집니다. 움직이는 일부 오리렌, 길잡이 나비 또는 연결된 보물 상자를 선택하면 입체 경로와 ‘**장치 이동 경로**’를 확인할 수 있습니다. ‘**위치 동기화**’를 켜면 지역 미리보기에서 캐릭터의 위치가 실시간으로 표시되고 이동을 따라갑니다.\n\n## 간편하게 제안 보내기\n\n![그림 3: 사이드바 제안 양식과 답글 알림](https://blog.opendfieldmap.org/blogs/announcements/26Nov/fig3.webp)\n\n지도 사이드바 아래쪽(모바일에서는 서랍 아래쪽)에 ‘**제안**’ 버튼이 생겼습니다. 이 버튼을 눌러 문제를 알리거나 개선 의견을 바로 보낼 수 있습니다. 본문은 **최대 500자**까지 작성할 수 있으며, **이미지를 여러 장 선택하거나 스크린샷을 바로 붙여넣어** 첨부할 수 있습니다.\n\n로그인 여부와 관계없이 제안을 보낼 수 있으며, 제안은 OEM의 Discord 포럼에 공개됩니다. 로그인한 경우 게시물에 OEM ID와 닉네임이 함께 표시됩니다. 내 계정에 연결된 제안에 Discord 답글이 달리면 ‘**알림**’에서 확인할 수 있습니다. 알림의 링크를 누르면 Discord에서 해당 메시지를 열어 내용을 확인하거나 대화를 이어갈 수 있습니다.\n\n## 기타 개선 사항\n\n* **지도와 사이드바**\n\n  홈페이지를 열면 ‘**기본 지도**’부터 표시되며, 저장해 둔 지역별 레이어 설정도 유지됩니다. 데스크톱에서는 사이드바가 기본으로 세 열 너비로 펼쳐져 포인트 필터를 둘러보기 쉬워졌습니다. 4번 협곡 지표면의 ‘**위성 모드**’ 표시 범위도 넓어졌습니다.\n* **계정, 설정 및 댓글**\n\n  ‘**데이터 및 저장소**’를 ‘**설정**’에 통합하고, 아카이브 수집 백업을 가져올 때 발생하던 문제를 수정했습니다. 신규 사용자가 처음 닉네임을 설정한 뒤 UID가 표시되는 방식도 바로잡았으며, 모바일 사용자 센터의 레이아웃을 개선했습니다. 댓글 편집기에서는 텍스트를 선택하면 서식 도구 모음이 나타나고, 클릭해 펼칠 수 있는 스포일러를 넣을 수 있습니다.\n* **위치 동기화, 공지사항 및 로딩 성능**\n\n  평면 지도의 ‘중앙 고정’, 순간이동 후 위치 추적, 게임에 로그인하지 않았을 때 표시되는 안내와 ‘공지사항’의 읽지 않음 표시 관련 문제를 수정했습니다. 또한 일본어 지역명과 지명에 후리가나를 추가하고, 검색 인덱스와 3D 리소스, 긴 목록의 로딩 성능을 개선했습니다.\n\n---\n\n이상으로 이번 업데이트의 주요 내용을 소개했습니다. 지도 사용 중 궁금한 점이 있거나 이번 기능에 대한 의견 및 제안이 있으시면 연락해 주세요.",
+      "date": "2026-11-30",
+      "url": "https://blog.opendfieldmap.org/ko/blogs/announcements/26Nov/update-26Nov-1",
+      "locale": "ko"
+    },
     {
       "id": "update-26Oct-1",
       "title": "커뮤니티 기능 업데이트",
@@ -100,18 +109,18 @@
       "date": "2026-07-16",
       "url": "https://blog.opendfieldmap.org/ko/blogs/announcements/26July/update-26July-1",
       "locale": "ko"
-    },
-    {
-      "id": "update-26June-1",
-      "title": "커뮤니티 기능 및 지도 업데이트",
-      "description": "1.3 버전 업데이트: 신규 포인트, 공식 지도 진행도 가져오기, 클라우드 동기화 및 OEM 이미지 데이터베이스",
-      "content": "엔드필드 지도를 이용해 주셔서 감사합니다.\n\n지난 버전 기간 동안 Open Endfield Map은 **계정 시스템**을 정식 도입했으며, **실시간 위치 동기화, 스크린샷 업로드, 공식 지도 진행도 가져오기, OEM Cloud** 등의 기능을 추가했습니다.\n\n현재 OEM의 등록 사용자 수는 **1,200명을 돌파**했으며, 이용자들이 업로드한 스크린샷은 타로스 II 전역의 **2,700개 이상의 수집 포인트**를 커버하고 있습니다. 또한 진행도를 안전하게 동기화하기 위해 OEM 계정 등록을 권장합니다.\n\n1.3 버전에서는 **포인트 댓글, 다중 이미지 업로드, 포인트 수집 통계, 개인 기여 대시보드** 등의 커뮤니티 기능을 순차적으로 공개할 예정이며, **터키어**와 **우크라이나어**도 새롭게 지원합니다. OEM은 전 세계 엔드필드 플레이어를 위한 최고의 지도 도구가 되는 것을 목표로 하고 있습니다. 느리고 불편한 대체 서비스나 오래되거나 부정확한 데이터에 의존할 필요가 없는 환경을 제공하고자 합니다.\n\nOEM이 도움이 되었다고 생각하신다면 다른 엔드필드 플레이어들에게도 소개해 주시면 감사하겠습니다.\n\n아래에서 최근 업데이트 내용을 확인하실 수 있습니다.\n\n## 포인트 업데이트\n\n### 레이어 표시 기능\n\n아래 그림과 같이, 이제 메인 레이어가 아닌 포인트는 해당 레이어 정보를 표시합니다. 레이어 배지를 클릭하면 해당 레이어로 즉시 전환할 수 있어 복잡한 실내 구조에서도 더욱 편리하게 탐색할 수 있습니다.\n\n![그림 1: 레이어 표시 예시](https://blog.opendfieldmap.org/blogs/announcements/26June/fig1.webp)\n\n### 포인트 유형 업데이트\n\n최근 추가되었거나 추가 예정인 포인트는 다음과 같습니다.\n\n1. **「장검곡」** 의 모든 포인트\n2. 재생성되는 **나무 상자** 포인트\n3. 수동으로 관리되는 **NPC 상점** 위치 (예정)\n4. **잠긴 보물 상자** 해제용 조각 위치 (예정)\n\n포인트 데이터 유지 관리에 참여하고 싶으시다면 [Discord 서버](https://discord.gg/BFMAKZSUG7)에 참여해 주세요.\n\n## 기능 업데이트\n\n아래 그림과 같이 최근 클라우드 동기화 기능이 정식으로 활성화되었습니다. OEM 계정의 기본 기능으로서 클라우드 동기화는 **회원 가입 후 기본적으로 활성화되며 로컬 데이터를 자동으로 지속 동기화**합니다. 이를 통해 여러 기기와 브라우저 간의 데이터 일관성을 유지할 수 있습니다. 또한 기존 데이터를 병합하거나 공식 지도에서 진행도를 가져오는 기능도 지원합니다.\n\n![그림 2: 공식 지도 가져오기](https://blog.opendfieldmap.org/blogs/announcements/26June/fig2.webp)\n![그림 3: 충돌 데이터 병합](https://blog.opendfieldmap.org/blogs/announcements/26June/fig3.webp)\n\n스크린샷 업로드 및 계정 등록 기능에 대한 자세한 설명은 이전 업데이트 공지를 참고해 주시기 바랍니다.\n\n---\n\n이상으로 이번 업데이트 안내를 마칩니다. 지도 사용 중 문제가 발생하거나 의견, 제안 또는 데이터 오류 제보가 있으시면 아래 채널을 통해 연락해 주시기 바랍니다.\n\n* **Discord 커뮤니티**: [Endfield Surveying Institute 참여하기](https://discord.gg/BFMAKZSUG7)\n* **지원 이메일**: [support@opendfieldmap.org](mailto:support@opendfieldmap.org)\n* **GitHub**: [Atlos on GitHub](https://github.com/Terra-Online/Atlos)\n* **Bluesky**: [Open Endfield Map 팔로우하기](https://bsky.app/profile/opendfieldmap.bsky.social)",
-      "date": "2026-06-05",
-      "url": "https://blog.opendfieldmap.org/ko/blogs/announcements/26June/update-26June-1",
-      "locale": "ko"
     }
   ],
   "en": [
+    {
+      "id": "update-26Nov-1",
+      "title": "Diorama Preview Update",
+      "description": "Version 1.7 update: Diorama preview, suggestions from the sidebar, and other usability improvements.",
+      "content": "Thank you for your continued use and support of Open Endfield Map. This update introduces **Diorama preview**, a new **Suggestions** button at the bottom left of the sidebar, and several improvements to the everyday map experience.\n\n## Diorama Preview\n\n![Figure 1: Diorama preview and layer selection](https://blog.opendfieldmap.org/blogs/announcements/26Nov/fig1.webp)\n\nThe layer selector now lets you switch from the in-game map to a satellite view or a 3D preview. The 3D preview has three modes: **Region**, **Terrain**, and **Diorama**. You can also select **Diorama preview** in the details of a supported marker to jump straight to its location.\n\nDrag with the left mouse button to rotate the view, or with the middle or right button to pan. Select a place name to focus on it, follow an arrow at the boundary to move to a neighboring area, or use the **Elevation** color scale to switch floors and drag to see a specific height. Select entries in the legend to show or hide their labels.\n\n![Figure 2: Satellite map](https://blog.opendfieldmap.org/blogs/announcements/26Nov/fig2.webp)\n\nIn Region mode, you can interact with markers as usual, with markers hidden wherever the terrain blocks them from view. Select certain moving Aurylene markers, Guiding Butterflies, or related crates to see their paths in 3D and view **Mechanism paths**. With **Location Sync** enabled, the preview shows your character's position and follows them in real time.\n\n## Quick Feedback\n\n![Figure 3: Sidebar suggestion form and reply notification](https://blog.opendfieldmap.org/blogs/announcements/26Nov/fig3.webp)\n\nSelect **Suggestions** at the bottom of the map sidebar (or at the bottom of the drawer on mobile) to report an issue or share an idea with us. You can enter **up to 500 characters** and **select multiple images or paste screenshots directly** as attachments.\n\nGuests and signed-in users can both submit suggestions, which are posted publicly in OEM's Discord forum. If you're signed in, the post also shows your OEM ID and nickname. When a suggestion linked to your account gets a reply in Discord, you'll see it in **Notifications**. Follow the link in the notification to open the original message in Discord and continue the conversation.\n\n## Other Improvements\n\n* **Map and sidebar**\n\n  The homepage opens in **Main map** by default and keeps your saved layer preferences for each region. On desktop, the sidebar opens three columns wide by default, making marker filters easier to browse. We have also expanded **Satellite mode** coverage of the surface in Valley IV.\n* **Accounts, settings, and comments**\n\n  **Data & Storage** is now part of **Preferences**, and we fixed an issue with importing archive collection backups. We also fixed how new users' UIDs are displayed after they set a nickname for the first time, improved the User Center layout on mobile, and added a formatting toolbar that appears when you select text in the comment editor, along with click-to-reveal spoiler blocks.\n* **Location sync, announcements, and load times**\n\n  We fixed issues with **Keep centered**, tracking after teleporting, and the prompt to log in to the game on the 2D map. We also fixed how unread announcements are marked, added furigana to Japanese region and place names, and improved load times for search indexes, 3D assets, and long lists.\n\n---\n\nThat covers the main changes in this update. If you have any questions while using the map or feedback and suggestions about these features, please get in touch.",
+      "date": "2026-11-30",
+      "url": "https://blog.opendfieldmap.org/en/blogs/announcements/26Nov/update-26Nov-1",
+      "locale": "en"
+    },
     {
       "id": "update-26Oct-1",
       "title": "Community Features Update",
@@ -156,18 +165,18 @@
       "date": "2026-07-16",
       "url": "https://blog.opendfieldmap.org/en/blogs/announcements/26July/update-26July-1",
       "locale": "en"
-    },
-    {
-      "id": "update-26June-1",
-      "title": "Community Features and Data Updates",
-      "description": "1.3 Update Notes: New Markers, Official Import, Cloud Sync, and the OEM Image Database",
-      "content": "Thank you for using and supporting OEM.\n\nDuring the previous release cycle, Open Endfield Map officially launched its **Account System**, along with several closely related features including **real-time locator sync, screenshot uploads, official map import, and OEM Cloud**.\n\nOEM now have **more than 1,200** registered users, and screenshots contributed by pioneer users now **cover more than 2,700 collectible locations across Talos-II**. We strongly recommend creating an OEM account to securely sync your progress across devices.\n\nIn Version 1.3, OEM will introduce more community features including **marker comments, multi-image uploads, marker collection statistics, and personal contribution dashboards**, while also adding support for **Turkish** and **Ukrainian**. Our goal is to make OEM the preferred mapping tool for Endfield players worldwide, delivering **timely and efficient data** alongside an **elegant UI/UX**, without relying on laggy alternatives or suffering from outdated and inaccurate data.\n\nIf you find OEM helpful, we would greatly appreciate you **recommending it to fellow Endfield players**. The following sections provide details about recent updates and may help you make better use of OEM's features.\n\n## Marker Updates\n\n### Layer Badges\n\nAs shown below, all markers located on B/L layers can now display their own layer information. Clicking the marker allows you to switch directly to the appropriate layer, making navigation in complex indoor environments significantly easier.\n\n![Figure 1: Marker Layer Overview](https://blog.opendfieldmap.org/blogs/announcements/26June/fig1.webp)\n\n### Marker Updates\n\nThe following marker categories have recently been added or are currently planned:\n\n1. All markers in **Hidden Blade Valley**;\n2. Renewable **Wooden Boxes** for players interested in completion tracking;\n3. Manually maintained **NPC Shop** locations (planned);\n4. Manually maintained locations of fragments for **Locked Crates** (planned).\n\nIf you would like to help maintain marker data, feel free to join our [Discord Server](https://discord.gg/BFMAKZSUG7).\n\n## Feature Updates\n\nAs shown below, we have recently enabled OEM Cloud. As a core OEM account feature, cloud sync is **enabled by default after registration and continuously synchronizes local data automatically**. It helps maintain data consistency across multiple devices and browsers.\n\nIn most cases, existing OEM data from different devices can be merged when needed. You may also import your existing progress directly from the official map.\n\n![Figure 2: Official Map Import](https://blog.opendfieldmap.org/blogs/announcements/26June/fig2.webp)\n![Figure 3: Conflict Resolution](https://blog.opendfieldmap.org/blogs/announcements/26June/fig3.webp)\n\nFor information regarding screenshot uploads and account registration, please refer to previous update announcements.\n\n---\n\nThat concludes this update announcement.\n\nIf you encounter any issues while using the map or would like to provide feedback, suggestions, or report data problems, please contact us through the following channels:\n\n* **Discord Community:** [Endfield Surveying Institute](https://discord.gg/BFMAKZSUG7)\n* **Support Email:** [support@opendfieldmap.org](mailto:support@opendfieldmap.org)\n* **Source Code Repository:** [Atlos on GitHub](https://github.com/Terra-Online/Atlos)\n* **Bluesky:** [Follow Open Endfield Map](https://bsky.app/profile/opendfieldmap.bsky.social)",
-      "date": "2026-06-05",
-      "url": "https://blog.opendfieldmap.org/en/blogs/announcements/26June/update-26June-1",
-      "locale": "en"
     }
   ],
   "zh-cn": [
+    {
+      "id": "update-26Nov-1",
+      "title": "箱庭预览更新",
+      "description": "1.7版本更新说明：箱庭预览、建议入口及多项使用体验改进",
+      "content": "感谢各位对终末地地图集的持续使用与支持。我们推出了全新的**箱庭预览**功能，在侧边栏左下角增设了**提出建议**入口，并对日常使用体验做了多项改进。\n\n## 箱庭预览\n\n![图1：箱庭预览与图层切换](https://blog.opendfieldmap.org/blogs/announcements/26Nov/fig1.zh-cn.webp)\n\n除了游戏地图，我们还提供了其他图层供您选择。您可以在图层选择器中切换至卫星图或 3D 预览地图，后者提供「分区预览」「全局预览」和「白模预览」三种模式。您也可以在支持的点位详情中点击「**箱庭预览**」，直接定位至该点位。\n\n按住左键拖动可旋转视角，按住中键或右键拖动可平移。您可以点击地名聚焦，沿边界箭头前往相邻区域，或通过「**海拔**」色带切换楼层、拖动查看指定高度。点击图例即可切换对应标注的显示状态。\n\n![图2：卫星图](https://blog.opendfieldmap.org/blogs/announcements/26Nov/fig2.zh-cn.webp)\n\n在分区预览中，您可以照常操作点位。点位会随实际地形呈现遮挡关系。选中部分移动醚质、引路蝴蝶或关联宝箱时，还可以查看立体路径与「**机关轨迹**」。打开「**启用位置同步**」后，分区预览会实时显示并跟随角色位置。\n\n## 快捷反馈\n\n![图3：侧边栏建议表单与回复通知](https://blog.opendfieldmap.org/blogs/announcements/26Nov/fig3.zh-cn.webp)\n\n地图侧边栏底部（移动端为抽屉底部）新增了「**提出建议**」入口，方便您直接向我们反馈问题或提出建议。正文**最多可填写 500 个字符**，并支持**一次选择多张图片或直接粘贴截图**作为附件。\n\n游客和已登录用户均可提交建议，内容会公开发布到 OEM 的 Discord 论坛。若您已登录，帖子会显示您的 OEM UID 和昵称。与账户关联的建议在 Discord 收到新回复时，您会在「**消息通知**」中收到提醒，点击即可前往 Discord 原消息继续查看或讨论。\n\n## 其他改进\n\n* **地图与侧边栏体验**\n\n  直接打开首页时，默认进入「**主图**」，您已保存的地区图层偏好仍会保留。桌面端侧边栏默认展开为三栏宽，便于浏览点位筛选器。四号谷地地表的「**卫星模式**」覆盖范围也已扩大。\n* **账户、设置与评论**\n\n  「**数据与存储**」已整合至「**偏好设置**」，档案收集备份的导入问题也已修复。此外，我们修复了新用户首次设置昵称后的 UID 显示问题，优化了移动端用户中心布局，并为评论编辑器添加了快捷格式工具栏和可点击展开的剧透内容。选中文字即可打开工具栏。\n* **位置同步、公告与加载性能**\n\n  我们修复了平面图的「角色光标居中」、传送后的跟随、未登录游戏时的提示，以及「公告」未读标记的判定逻辑。日语界面中的地区名和地名现已支持显示振假名，搜索索引、3D 资源及长列表的加载性能也得到了优化。\n\n---\n\n以上为本次更新的主要内容。如您在使用地图的过程中遇到任何疑问，或对上述功能有任何意见及建议，欢迎与我们联系。",
+      "date": "2026-11-30",
+      "url": "https://blog.opendfieldmap.org/zh-cn/blogs/announcements/26Nov/update-26Nov-1",
+      "locale": "zh-cn"
+    },
     {
       "id": "update-26Oct-1",
       "title": "社区系统更新",
@@ -212,18 +221,18 @@
       "date": "2026-07-16",
       "url": "https://blog.opendfieldmap.org/zh-cn/blogs/announcements/26July/update-26July-1",
       "locale": "zh-cn"
-    },
-    {
-      "id": "update-26June-1",
-      "title": "社区功能与点位更新",
-      "description": "1.3版本更新说明：全新点位集、官方地图导入、云同步和OEM影像数据库",
-      "content": "感谢您对终末地地图集的使用与支持。\n\n上一版本期间，终末地地图集正式启用了**用户系统**，以及与其密切相关的**实时位置同步、截图上传、官方地图进度导入及进度云同步**等关键功能；OEM 的注册用户数量已**超过 1200 位**，先锋用户们上传的截图已经**覆盖了整个塔卫二逾 2700 个收集点**。只需点击或将光标移至点位，社区截图即可为您的收集提供便利。我们也推荐您注册 OEM 账户，以安全地同步所有收集进度。\n\n在 1.3 版本中，OEM 还会逐步开放**点位评论、多图上传、点位收集统计和个人贡献面板**等更多社区功能，并加入对**土耳其语、乌克兰语**的支持；我们希望 OEM 成为全球终末地玩家首选的地图工具，提供及时、高效和美观的使用体验而无需使用拖沓臃肿的替代产品；或因更新不及时、内容欠完善或数据错误而受到困扰。\n\n若您认为地图集对您有所帮助，也希望您将 OEM 推荐给更多同好，在此预致谢忱。\n\n以下为近期更新内容详情，阅读下文可协助您充分使用 OEM 的各项功能。\n\n## 点位更新情况\n\n### 点位所在图层标识\n\n如下图，所有非主图层的标点现已支持显示其所在图层；点击即可快捷切换至对应图层，协助您在复杂箱庭中的收集。\n\n![图1：点位图层概览](https://blog.opendfieldmap.org/blogs/announcements/26June/fig1.webp)\n\n### 点位类型更新\n\n近期已经更新与计划中的点位包括：\n\n1. **【藏剑谷】** 的所有点位；\n2. 可再生的 **【木箱】** 点位，以满足部分玩家的收集需求；\n3. 人工维护的 **NPC 商店** 位置（计划中）；\n4. 人工维护的 **【储藏箱·锁定】解锁碎片** 位置（计划中）。\n\n若您希望参与点位数据的维护，欢迎加入我们的 [Discord 服务器](https://discord.gg/BFMAKZSUG7) 或 [QQ群组](https://qm.qq.com/q/OQbocvQzCO)。\n\n## 功能更新\n\n如下图，我们近日启用了 OEM 云端同步。作为 OEM 账户的基础功能，云同步将于**注册后默认启用并持续自动同步您本地的数据**，并可在不同设备间维护数据的一致性；通常，您可按需合并在不同浏览器或设备中已有的 OEM 数据；或者，也可以从官方地图导入您现有的进度。\n\n![图2：官方导入](https://blog.opendfieldmap.org/blogs/announcements/26June/fig2.zh-cn.webp)\n![图3：冲突合并](https://blog.opendfieldmap.org/blogs/announcements/26June/fig3.zh-cn.webp)\n\n关于点位截图、用户注册的功能说明，请参阅前几期更新公告。\n\n---\n\n以上为本次更新公告的全部内容。如您在使用地图的过程中遇到任何疑问，或对本项目有任何意见及建议，欢迎通过以下方式与我们联系：\n\n* **项目 QQ 群组**：[加入【终末地大地图交流】](https://qm.qq.com/q/OQbocvQzCO)\n* **Discord 玩家社区**：[加入【Endfield Surveying Institute】](https://discord.gg/BFMAKZSUG7)\n* **支持团队邮箱**：[support@opendfieldmap.org](mailto:support@opendfieldmap.org)\n* **代码仓库**：[在 GitHub 上查看 Atlos](https://github.com/Terra-Online/Atlos)\n* **Bluesky 账户**：[追踪 Open Endfield Map](https://bsky.app/profile/opendfieldmap.bsky.social)",
-      "date": "2026-06-05",
-      "url": "https://blog.opendfieldmap.org/zh-cn/blogs/announcements/26June/update-26June-1",
-      "locale": "zh-cn"
     }
   ],
   "zh-hk": [
+    {
+      "id": "update-26Nov-1",
+      "title": "箱庭預覽更新",
+      "description": "1.7 版本更新說明：箱庭預覽、提議入口及多項使用體驗改進。",
+      "content": "感謝閣下持續使用及支持終末地地圖集。我們推出了全新**箱庭預覽**功能，並於側邊欄左下增設了**提議**入口，以及多項日常使用體驗改進。\n\n## 箱庭預覽\n\n![圖1：箱庭預覽與圖層切換](https://blog.opendfieldmap.org/blogs/announcements/26Nov/fig1.zh-cn.webp)\n\n我們為地圖新增了有別於遊戲地圖的其他圖層。閣下可在圖層選擇器內選擇衛星圖或 3D 預覽地圖，後者包括三種模式，即「分區預覽」「全局預覽」及「白模預覽」。亦可於支援的點位詳情內點擊「**箱庭預覽**」，直接對準該點位位置。\n\n使用左鍵拖動旋轉、中鍵或右鍵拖動平移。閣下可點擊地名聚焦、沿交界箭嘴前往相鄰區域，或透過「**海拔**」色帶切換樓層及拖動查看指定高度；亦可點擊控制圖例標註之顯隱。\n\n![圖2：衛星圖](https://blog.opendfieldmap.org/blogs/announcements/26Nov/fig2.zh-cn.webp)\n\n在分區預覽中可照常操作點位，並依實際地形呈現遮擋關係；選取部分移動醚質、引路蝴蝶或關聯寶箱時，亦可查看立體路徑與「**機關軌跡**」。開啟「**啟用位置同步**」後，分區會即時顯示並跟隨角色位置。\n\n## 快捷提議\n\n![圖3：側邊欄提議表單與回覆通知](https://blog.opendfieldmap.org/blogs/announcements/26Nov/fig3.zh-cn.webp)\n\n地圖側邊欄頁尾（流動版位於抽屜頁尾）新增了「**提議**」入口，方便閣下直接向我們反饋問題或提出建議。表單支援填寫**最多 500 字元**的正文，並可**多選檔案或直接貼上截圖**作為附件。\n\n訪客與已登入用戶均可提交提議，內容將公開發佈至 OEM 的 Discord 論壇；已登入時帖子會顯示閣下的 OEM ID 及暱稱；當已關聯帳戶的提議在 Discord 收到新回覆時，閣下會在「**推播通知**」中收到提醒，點擊即可前往 Discord 原訊息繼續查看或討論。\n\n## 其餘改進項\n\n* **地圖與側邊欄體驗**：一般首頁預設以「**主圖**」開啟，同時保留閣下已儲存的地區圖層偏好；桌面版側邊欄預設展開為三欄寬度，便於瀏覽點位篩選器；四號谷地的地表「**衛星模式**」覆蓋範圍亦已擴展。\n* **帳戶、設定與留言**：「**資料與儲存**」已整合至「**偏好設定**」內並修正檔案收集備份匯入問題。此外亦修正了新用戶首次設定暱稱後的 UID 顯示、優化用戶中心流動版版面，並為留言編輯器加入選取文字後的快捷格式工具列及可點開的劇透摺疊。\n* **位置同步、公告與載入效能**：修正了平面圖的「角色光標置中」、傳送跟隨與未登入遊戲提示，以及「公告」未讀標記的判定邏輯；另為日文地區及地名加入振假名顯示，並優化了搜尋索引、3D 資源及長列表的載入表現。\n\n---\n\n以上為本次更新的主要內容。若閣下在使用地圖期間遇到任何疑問，或對上述功能有任何意見及建議，歡迎透過下底部方式同我們聯絡。",
+      "date": "2026-11-30",
+      "url": "https://blog.opendfieldmap.org/zh-hk/blogs/announcements/26Nov/update-26Nov-1",
+      "locale": "zh-hk"
+    },
     {
       "id": "update-26Oct-1",
       "title": "社群系統更新",
@@ -268,18 +277,18 @@
       "date": "2026-07-16",
       "url": "https://blog.opendfieldmap.org/zh-hk/blogs/announcements/26July/update-26July-1",
       "locale": "zh-hk"
-    },
-    {
-      "id": "update-26June-1",
-      "title": "社區功能及點位更新",
-      "description": "1.3版本更新說明：全新點位集、官方地圖導入、雲同步和OEM影像數據庫",
-      "content": "感謝閣下對終末地地圖集的使用與支持。\n\n上一版本期間，終末地地圖集正式啟用了**用戶系統**，以及與其密切相關的**即時位置同步、截圖上載、官方地圖進度導入及進度雲同步**等關鍵功能；OEM 的註冊用戶數量已**超過 1200 位**，先鋒用戶們上傳的截圖已經**覆蓋了整個塔衛二逾 2700 個收集點**，只需點擊或將游標移至點位，社區截圖就能為閣下的收集提供便利；我們建議閣下註冊 OEM 帳戶，以妥善同步所有收集進度。\n\n在 1.3 版本中，OEM 還會逐步開放**點位評論、多圖上載、點位收集統計和個人貢獻面板**等更多社區功能，並加入對**土耳其語、烏克蘭語**的支持。我們希望 OEM 可以成為全球終末地玩家首選的地圖工具，提供及時、高效和美觀的使用體驗而無需使用拖沓臃腫的替代產品；或因更新不及時、內容欠完善或數據錯誤而受到困擾。\n\n若閣下認為地圖集有所幫助，也希望閣下將 OEM 推介給更多同好，在此預致謝忱。\n\n以下為近期更新內容詳情，閱讀下文可協助閣下充分使用 OEM 的各項功能。\n\n## 點位更新情況\n### 點位所在層標識\n\n如下圖，所有非主圖層的標點現已支持顯示其所在圖層；點擊即可快速切換至對應圖層，協助閣下在複雜箱庭中的收集。\n\n![圖1：點位圖層概覽](https://blog.opendfieldmap.org/blogs/announcements/26June/fig1.webp)\n\n### 點位類型更新\n\n近期已經更新與計劃中的點位包括：\n\n1. **「藏劍谷」** 的所有點位；\n2. 可再生的 **「木箱」** 點位，以滿足部分玩家的收集需求；\n3. 人工整理的 **NPC 商店** 位置（計劃中）；\n4. 人工整理的「儲藏箱·鎖定」之**解鎖碎片**位置（計劃中）。\n\n欲參與點位數據的維護，歡迎加入我們的[Discord服務器](https://discord.gg/BFMAKZSUG7)或[QQ群組](https://qm.qq.com/q/OQbocvQzCO)。\n\n## 功能更新\n\n如下圖，我們近日啟用了 OEM 雲端同步。作為 OEM 帳戶的基礎職能，雲同步將於**註冊後默認啟用並持續自動同步閣下本地的數據**，並可在不同設備間維護數據的一致性；通常，閣下可按需合併在不同瀏覽器或設備中已有的 OEM 數據；或者，也可以從官方地圖導入閣下現有的進度。\n\n![圖2：官方導入](https://blog.opendfieldmap.org/blogs/announcements/26June/fig2.zh-cn.webp)\n![圖3：衝突合併](https://blog.opendfieldmap.org/blogs/announcements/26June/fig3.zh-cn.webp)\n\n關於點位截圖及用戶系統的詳細說明，請參閱此前發布的更新公告。\n\n---\n\n以上為本次更新內容。若閣下有任何建議或發現資料問題，歡迎與我們聯絡。\n\n* **Discord 玩家社群**：[加入 Endfield Surveying Institute](https://discord.gg/BFMAKZSUG7)\n* **支援團隊電郵**：[support@opendfieldmap.org](mailto:support@opendfieldmap.org)\n* **代碼倉庫**：[Atlos on GitHub](https://github.com/Terra-Online/Atlos)\n* **Bluesky 帳戶**：[追蹤 Open Endfield Map](https://bsky.app/profile/opendfieldmap.bsky.social)",
-      "date": "2026-06-05",
-      "url": "https://blog.opendfieldmap.org/zh-hk/blogs/announcements/26June/update-26June-1",
-      "locale": "zh-hk"
     }
   ],
   "ru": [
+    {
+      "id": "update-26Nov-1",
+      "title": "Обновление 3D-обзора",
+      "description": "Обновление 1.7: 3D-обзор, отправка предложений и улучшения удобства использования.",
+      "content": "Благодарим вас за постоянную поддержку и использование Open Endfield Map. В этом обновлении мы добавили **3D-обзор**, кнопку **«Предложения»** в левом нижнем углу боковой панели и несколько улучшений для повседневной работы с картой.\n\n## 3D-обзор\n\n![Рис. 1. 3D-обзор и переключение слоёв](https://blog.opendfieldmap.org/blogs/announcements/26Nov/fig1.webp)\n\nВ меню выбора слоя теперь можно переключиться с игровой карты на спутниковую или открыть 3D-обзор. В 3D-обзоре доступны три режима: «Область», «Рельеф» и «Макет». Если для метки доступен 3D-обзор, нажмите **«3D-обзор»** в сведениях о метке, чтобы сразу перейти к её расположению.\n\nУдерживайте левую кнопку мыши при перетаскивании, чтобы повернуть камеру, а среднюю или правую — чтобы переместить её. Нажмите на название места, чтобы навести на него камеру, или на стрелку у границы, чтобы перейти в соседнюю область. Цветовая шкала **«Высота»** позволяет переключать этажи и перетаскивать ползунок для просмотра нужной высоты. Нажимая на пункты легенды, можно показывать и скрывать соответствующие подписи.\n\n![Рис. 2. Спутниковая карта](https://blog.opendfieldmap.org/blogs/announcements/26Nov/fig2.webp)\n\nВ режиме «Область» с метками можно работать как обычно. Рельеф скрывает метки, находящиеся за ним. При выборе некоторых движущихся ауриленов, бабочек-проводников или связанных с ними ящиков можно увидеть объёмные маршруты и **«Траектории механизмов»**. При включённой **«Синхронизации позиции»** в этом режиме отображается положение персонажа в реальном времени, а камера следует за ним.\n\n## Быстрая отправка предложений\n\n![Рис. 3. Форма предложений в боковой панели и уведомление об ответе](https://blog.opendfieldmap.org/blogs/announcements/26Nov/fig3.webp)\n\nВнизу боковой панели карты (в мобильной версии — внизу выдвижной панели) появилась кнопка **«Предложения»**. Через неё можно напрямую сообщить нам о проблеме или предложить улучшение. Форма принимает **до 500 символов** и позволяет **выбрать несколько изображений или вставить скриншоты из буфера обмена**.\n\nПредложения могут отправлять как гости, так и пользователи, вошедшие в аккаунт. Они публикуются в открытом доступе на форуме Discord проекта OEM. Если вы вошли в аккаунт, в публикации также будут указаны ваш ID OEM и никнейм. Если на предложение, связанное с вашим аккаунтом, ответят в Discord, вы получите оповещение в разделе **«Уведомления»**. По ссылке в уведомлении можно открыть сообщение в Discord и продолжить обсуждение.\n\n## Другие улучшения\n\n* **Карта и боковая панель**\n\n  При открытии главной страницы по умолчанию отображается **«Основная карта»**, а выбранные ранее слои для каждого региона остаются в настройках. На компьютере боковая панель сразу раскрывается на ширину трёх колонок, чтобы было удобнее просматривать фильтры меток. Мы также расширили покрытие поверхности Долины IV в **спутниковом режиме**.\n* **Учётная запись, настройки и комментарии**\n\n  Раздел **«Данные и хранилище»** перенесён в **«Настройки»**. Мы исправили ошибку при импорте резервной копии прогресса сбора архивов и проблему с отображением UID после того, как новый пользователь впервые задаёт никнейм. Мы также улучшили внешний вид центра пользователя на мобильных устройствах. В редакторе комментариев при выделении текста теперь появляется панель форматирования, а спойлеры можно скрыть в блоках, которые раскрываются по нажатию.\n* **Синхронизация позиции, объявления и скорость загрузки**\n\n  Мы исправили работу функции «Центрировать игрока», отслеживание после телепортации и подсказку о входе в игру на плоской карте. Также исправили определение непрочитанных объявлений, добавили фуригану к японским названиям регионов и мест и ускорили загрузку поисковых индексов, 3D-ресурсов и длинных списков.\n\n---\n\nЭто основные изменения в данном обновлении. Если у вас возникнут вопросы при работе с картой или появятся отзывы и предложения по этим функциям, свяжитесь с нами.",
+      "date": "2026-11-30",
+      "url": "https://blog.opendfieldmap.org/ru/blogs/announcements/26Nov/update-26Nov-1",
+      "locale": "ru"
+    },
     {
       "id": "update-26Oct-1",
       "title": "Обновление сообщества",
