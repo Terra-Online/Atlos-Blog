@@ -1,23 +1,23 @@
 {
-  "version": "8b02701c0ae0bf66",
+  "version": "0cd130d3655ad473",
   "locales": {
     "en": {
-      "latestId": "update-26Oct-1"
+      "latestId": "update-26Nov-1"
     },
     "zh-cn": {
-      "latestId": "update-26Oct-1"
+      "latestId": "update-26Nov-1"
     },
     "zh-hk": {
-      "latestId": "update-26Oct-1"
+      "latestId": "update-26Nov-1"
     },
     "ja": {
-      "latestId": "update-26Oct-1"
+      "latestId": "update-26Nov-1"
     },
     "ko": {
-      "latestId": "update-26Oct-1"
+      "latestId": "update-26Nov-1"
     },
     "ru": {
-      "latestId": "update-26Oct-1"
+      "latestId": "update-26Nov-1"
     }
   }
 }
