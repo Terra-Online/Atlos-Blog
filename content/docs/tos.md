@@ -82,16 +82,15 @@ Storage behavior depends on whether the user is signed in.
 
 - After registration and sign-in, cloud synchronization covers only **completed-point progress**. Theme, language, layers, filter order, map view, and other UI preferences remain in browser storage.
 - Point progress, accounts, sessions, game-character bindings, and UGC metadata are persisted in Cloudflare D1. Point images are stored in `Cloudflare R2`. `Durable Objects`, `Workers KV`, `Cache API`, and `Upstash Redis` support synchronization coordination, public-content caching, rate limiting, and other operational needs.
-- The project processes current character coordinates for live display through requests, WebSocket connections, and short-lived server memory caches.
+- Current character coordinates are cached briefly in server memory for live display.
 - Game-character authorization credentials are stored with AES-GCM encryption until you unbind the character. Account passwords are stored as one-way hashes.
 - The project does not sell or rent your personal data. It transfers necessary data to service providers or makes other disclosures only to provide the relevant function, fulfill legal duties, or protect service security within the scope described in the [Privacy Policy](./privacy).
 
-### Community Heatmap
+#### Community Heatmap
 
-- Under the updated privacy notice, enabling official live position sync while signed in enables anonymous contribution by default. You can turn the account-level **Contribute to the community heatmap** setting off or back on at any time in locator settings or the authorization controls. The public heatmap and time-window viewer are available while signed out and with contribution disabled.
-- Opting out immediately stops new observations from entering future hourly aggregates across devices, including through already-open WebSocket connections. Published anonymous counts contain no user or account identifier, so individual contributions cannot be identified for retroactive removal.
-- The server records UTC-hour observations for allowlisted scenes and floors only after quantizing positions to **16 × 16 game-unit cells**. The primary Cloudflare D1 account database `oem-db` stores the contribution preference without coordinates. Counters, temporary deduplication receipts, and aggregate tiles are stored separately in the dedicated Cloudflare D1 database `oem-heatmap`. Heatmap storage and public tiles exclude raw coordinates, individual movements and routes, dwell times, exact observation timestamps, IP addresses, and OEM and game-character identifiers.
-- Each account counts at most once per cell per UTC hour. After the hour closes, only cells with **at least 5 distinct authenticated accounts** are published. All zoom levels, time presets, daily totals and intensity bars, and custom UTC windows use only those hourly releases. See the [Data Collection and Use List](./data-collection) for retention and the [Disclaimer](./disclaimer) for coverage limits.
+- If you are signed in and use live position sync, you contribute anonymously to the public heatmap by default. You can turn **Contribute to the community heatmap** off or back on for your account at any time in locator settings or the authorization controls.
+- Turning contribution off immediately stops new contributions from all your devices. Individual contributions cannot be identified for removal from published anonymous counts.
+- You can view the public heatmap and choose a time range while signed out or with contribution off. See the [Privacy Policy](./privacy) for what we store and for how long.
 
 ### Data security and disclaimer
 

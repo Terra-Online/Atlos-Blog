@@ -27,13 +27,10 @@ description: Disclaimer and assumption-of-risk notice for Open Endfield Map.
 
 ## Community Heatmap coverage
 
-The public Community Heatmap and time-window viewer are available while signed out and with contribution disabled. The coordinates refer exclusively to fictional in-game locations. The heatmap uses no real-world location or GPS data.
-
-* The heatmap reflects only players actively using official live position sync with contribution enabled, so coverage depends on who uses the feature.
-* For a supported cell and a processed UTC hour, a blank cell means fewer than **5 distinct authenticated accounts** contributed. That can include activity below the threshold. All zoom levels, time presets, daily totals and intensity bars, and custom time windows use only hourly counts that met the threshold.
-* Hourly counts appear only after the UTC hour closes and aggregation finishes. The latest published counts show activity from completed hours.
-
-For contribution controls and how observations are processed, see the [Privacy Policy](./privacy).
+* The heatmap reflects activity only from players using live position sync with contribution enabled. Coverage depends on who uses the feature.
+* Blank areas may contain activity below the minimum display threshold.
+* The counts update periodically, so recent activity may take time to appear.
+* Coordinates refer to fictional in-game locations only. The heatmap uses no real-world location or GPS data.
 
 ## Exceptional events and service interruption
 

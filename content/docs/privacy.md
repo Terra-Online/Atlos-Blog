@@ -29,7 +29,8 @@ For an overview of fields processed by each feature, see the [Personal Informati
 * **Sign-in and session information**: Session records, cookies, and tokens used to maintain signed-in status.
 * **Cloud point progress**: Completed-point IDs and the version, checksum, update time, and operation identifiers needed for synchronization.
 * **Aggregate progress statistics**: Completion totals for each point and the total number of synchronized users. The statistics service updates aggregates from progress deltas and does not receive user IDs for producing them.
-* **Live location**: Current character coordinates and connection status retrieved from the official service while location is enabled. Requests, WebSocket connections, and short-lived server memory caches support the live position display.
+* When **live location** is enabled, we retrieve current character coordinates and connection status from the official game service.
+* For the **Community Heatmap**, we process your contribution preference and activity counts by broad in-game area and time window.
 
 ### State kept only in the browser
 
@@ -39,25 +40,9 @@ Theme, language, sidebar state, filter order, layer visibility preferences, map 
 
 ## Community Heatmap
 
-Under this updated policy notice, enabling official live position sync while signed in enables anonymous contribution to the public Community Heatmap by default. You can turn the account-level **Contribute to the community heatmap** setting off or back on at any time in locator settings or the authorization controls. The public heatmap and time-window viewer are available while signed out and with contribution disabled.
-
-Opting out immediately stops new observations from entering future hourly aggregates across devices, including through WebSocket connections that are already open. Published anonymous counts contain no user or account identifier, so individual contributions cannot be identified for retroactive removal.
-
-### Data and storage
-
-The server samples positions from `/locator/position` and `/locator/position-stream` in allowlisted scenes and floors, quantizing them into **16 × 16 game-unit cells** before recording observations by UTC hour. Heatmap storage and public tiles exclude raw `(x, y, z)` coordinates, continuous movement histories, travel routes, dwell times, exact observation timestamps, IP addresses, OEM UIDs, and game role IDs or UIDs.
-
-The primary Cloudflare D1 account database `oem-db` stores the account's contribution preference (`enabled`, `revision`, `changed_at`, and `notice_version`) without coordinates. The dedicated Cloudflare D1 database `oem-heatmap` stores counters, temporary deduplication receipts, and published aggregate tiles separately from account, session, binding, and UGC storage.
-
-### Publication and retention
-
-An in-memory cooldown and movement filter limit repeat samples from idle characters. A short-lived 128-bit keyed HMAC receipt limits each account to one count per cell per UTC hour across HTTP polling, WebSocket updates, multiple tabs, and retries. After a UTC hour closes, we publish only cells with **at least 5 distinct authenticated accounts**. All zoom levels, `24h`, `7d`, `30d`, and `All`, daily totals and intensity bars, and custom UTC date and hour windows use only those published hourly counts.
-
-* Deduplication receipts are kept for up to **2 hours** and are deleted after hourly sealing.
-* Unpublished cell-hour counters are kept for up to **48 hours** and are deleted after publication.
-* Published hourly detail is retained for **90 days**. The cumulative `All` aggregate is retained continuously from the start of the active policy epoch.
-
-Cloudflare infrastructure backups, such as D1 Time Travel, and provider logs may persist for their own infrastructure retention periods after operational deletion. For the receipt and tile records and the limits of the public data, see the [Data Collection and Use List](./data-collection) and [Disclaimer](./disclaimer).
+* If you are signed in and use live position sync, you contribute anonymously to the public heatmap by default. You can turn **Contribute to the community heatmap** off or back on for your account at any time in locator settings or the authorization controls. Turning it off immediately stops new contributions from all your devices. You can view the public heatmap and choose a time range while signed out or with contribution off.
+* We store the contribution preference with your account, without coordinates. We store anonymous activity counts by broad in-game area and time window separately in Cloudflare D1. An area must meet a minimum anonymity threshold before we publish its counts. The heatmap neither stores nor publishes raw coordinates, individual movement histories, routes, dwell times, or identifiers for accounts or game characters. Published counts cannot be traced to individual users for deletion.
+* Temporary records used to prevent duplicate counts and prepare aggregates are cleared automatically after publication. We keep hourly detail for the most recent **90 days** and cumulative totals for as long as the feature operates. Standard infrastructure backup policies apply.
 
 ---
 
@@ -106,11 +91,11 @@ No network service can guarantee absolute security. Do not disclose your passwor
 ### Retention
 
 * **Accounts and point progress**: Normally kept with the account until the account or relevant data is deleted.
-* **Sign-in sessions**: Expire according to the session validity period or end when you sign out or revoke the session.
+* **Sign-in sessions**: End at expiry or when you sign out or revoke the session.
 * **Game-character bindings**: Kept while bound. Unbinding deletes the D1 binding record and clears related caches.
-* **Live location**: Raw character coordinates used for live display are cached briefly in server memory and are not persisted as movement history. See the Community Heatmap section above for heatmap retention periods.
-* **UGC**: Managed according to moderation status, withdrawal, and removal requests. Necessary comment-edit snapshots are retained to support moderation and rollback.
-* **Security and rate-limit records**: Kept briefly according to infrastructure configuration and security needs.
+* For **live location**, we keep raw character coordinates only briefly in server memory. See [Community Heatmap](#community-heatmap) for heatmap retention.
+* **UGC**: Retention depends on moderation status, withdrawal, and removal requests. Necessary comment-edit snapshots are retained to support moderation and rollback.
+* **Security and rate-limit records**: Kept briefly based on infrastructure settings and security needs.
 
 ---
 
@@ -128,7 +113,7 @@ We share or disclose data only within the following scope:
 
 1. Transfer the minimum data necessary for the corresponding function to the providers listed above;
 2. Publicly display approved point images, comments, public author information, and interaction statistics that you choose to submit;
-3. Publish anonymous Community Heatmap counts that meet the hourly threshold.
+3. Publish anonymous Community Heatmap counts for areas that meet the minimum anonymity threshold.
 4. Disclose information when required by law, valid legal process, or the need to protect users or service security;
 5. Process data in other circumstances with your separate consent.
 
