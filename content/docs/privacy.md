@@ -108,7 +108,7 @@ No network service can guarantee absolute security. Do not disclose your passwor
 * **Accounts and point progress**: Normally kept with the account until the account or relevant data is deleted.
 * **Sign-in sessions**: Expire according to the session validity period or end when you sign out or revoke the session.
 * **Game-character bindings**: Kept while bound. Unbinding deletes the D1 binding record and clears related caches.
-* **Live location**: Processed only in the connection and short-lived cache and not persisted as movement history.
+* **Live location**: Raw character coordinates used for live display are cached briefly in server memory and are not persisted as movement history. See the Community Heatmap section above for heatmap retention periods.
 * **UGC**: Managed according to moderation status, withdrawal, and removal requests. Necessary comment-edit snapshots are retained to support moderation and rollback.
 * **Security and rate-limit records**: Kept briefly according to infrastructure configuration and security needs.
 
