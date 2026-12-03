@@ -88,9 +88,7 @@ Storage behavior depends on whether the user is signed in.
 
 #### Community Heatmap
 
-- If you are signed in and use live position sync, you contribute anonymously to the public heatmap by default. You can turn **Contribute to the community heatmap** off or back on for your account at any time in locator settings or the authorization controls.
-- Turning contribution off immediately stops new contributions from all your devices. Individual contributions cannot be identified for removal from published anonymous counts.
-- You can view the public heatmap and choose a time range while signed out or with contribution off. See the [Privacy Policy](./privacy) for what we store and for how long.
+If you use live position sync while signed in, heatmap contribution is on by default. You can change it in location sync settings. See the [Privacy Policy](./privacy) for how heatmap data is handled.
 
 ### Data security and disclaimer
 

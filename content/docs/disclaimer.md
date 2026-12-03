@@ -27,10 +27,7 @@ description: Disclaimer and assumption-of-risk notice for Open Endfield Map.
 
 ## Community Heatmap coverage
 
-* The heatmap reflects activity only from players using live position sync with contribution enabled. Coverage depends on who uses the feature.
-* Blank areas may contain activity below the minimum display threshold.
-* The counts update periodically, so recent activity may take time to appear.
-* Coordinates refer to fictional in-game locations only. The heatmap uses no real-world location or GPS data.
+The heatmap shows activity from participating players in the game and updates periodically. A blank area can still have activity below the display threshold.
 
 ## Exceptional events and service interruption
 

@@ -40,9 +40,9 @@ Theme, language, sidebar state, filter order, layer visibility preferences, map 
 
 ## Community Heatmap
 
-* If you are signed in and use live position sync, you contribute anonymously to the public heatmap by default. You can turn **Contribute to the community heatmap** off or back on for your account at any time in locator settings or the authorization controls. Turning it off immediately stops new contributions from all your devices. You can view the public heatmap and choose a time range while signed out or with contribution off.
-* We store the contribution preference with your account, without coordinates. We store anonymous activity counts by broad in-game area and time window separately in Cloudflare D1. An area must meet a minimum anonymity threshold before we publish its counts. The heatmap neither stores nor publishes raw coordinates, individual movement histories, routes, dwell times, or identifiers for accounts or game characters. Published counts cannot be traced to individual users for deletion.
-* Temporary records used to prevent duplicate counts and prepare aggregates are cleared automatically after publication. We keep hourly detail for the most recent **90 days** and cumulative totals for as long as the feature operates. Standard infrastructure backup policies apply.
+Live position sync contributes to the public heatmap by default when you are signed in. You can turn contribution off in location sync settings. This applies to all your devices. Anyone can view the heatmap and choose a time range.
+
+We keep anonymous in-game activity counts separate from your account. Areas appear only after enough players contribute. Published counts cannot be linked back to individual players for removal. We keep hourly detail for **90 days** and cumulative counts while the feature operates.
 
 ---
 
