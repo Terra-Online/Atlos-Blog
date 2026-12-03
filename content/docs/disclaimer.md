@@ -25,6 +25,16 @@ description: Disclaimer and assumption-of-risk notice for Open Endfield Map.
 * **Limits on data accuracy**: We try to keep data accurate and current, but game releases, emergency hotfixes, and limits in unpacked data mean that map points, descriptions, routes, and information may not be completely accurate, complete, or timely.
 * **Your responsibility for decisions**: Map points, point images, and comments may contain errors, omissions, or outdated information. Verify them against the game. The project and development team are not responsible for game decisions or losses caused by reliance on incorrect content.
 
+## Community Heatmap coverage
+
+The public Community Heatmap and time-window viewer are available while signed out and with contribution disabled. The coordinates refer exclusively to fictional in-game locations. The heatmap uses no real-world location or GPS data.
+
+* The heatmap reflects only players actively using official live position sync with contribution enabled, so coverage depends on who uses the feature.
+* For a supported cell and a processed UTC hour, a blank cell means fewer than **5 distinct authenticated accounts** contributed. That can include activity below the threshold. All zoom levels, time presets, daily totals and intensity bars, and custom time windows use only hourly counts that met the threshold.
+* Hourly counts appear only after the UTC hour closes and aggregation finishes. The latest published counts show activity from completed hours.
+
+For contribution controls and how observations are processed, see the [Privacy Policy](./privacy).
+
 ## Exceptional events and service interruption
 
 * **Interruption and shutdown**: We do not guarantee that the service will be uninterrupted, secure, or error-free. The development team may modify, suspend, or permanently discontinue some or all services without prior notice because of maintenance, cloud-provider disruption, CDN failure, or lack of project funding.
@@ -40,7 +50,7 @@ description: Disclaimer and assumption-of-risk notice for Open Endfield Map.
 
 We may update this notice as the project and applicable law evolve. Material changes will be announced prominently on the website or through an associated email address. Continuing to use interactive or synchronization services after an update is published constitutes acceptance of the revised notice.
 
-For questions about this notice or the Terms of Use, contact:
+For questions about this notice or the [Terms of Use](./tos), contact:
 
 * **Support**: [support@opendfieldmap.org](mailto:support@opendfieldmap.org)
 * **Discord community**: [Join Endfield Surveying Institute](https://discord.gg/BFMAKZSUG7)

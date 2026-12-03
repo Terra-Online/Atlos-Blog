@@ -6,7 +6,7 @@ description: Terms governing use of Open Endfield Map.
 ## Definitions and background
 
 - **Project**: The [Open Endfield Map](https://opendfieldmap.org/) website and related services developed and maintained by the development team, including contributors in [OEM-1](https://github.com/orgs/Terra-Online/teams/oem-1) such as [cirisus](https://github.com/cirisus), [mwx0621](https://github.com/mwx0621), and [502y](https://github.com/502y). The project provides map viewing, point analysis, progress tracking, cloud synchronization, and related functions based on in-game data.
-- **Service**: The current or future map display, point browsing, progress recording and synchronization, image upload, comments and community interactions, route planning, account system, live location, and related functions provided by the project.
+- **Service**: The current or future map display, point browsing, progress recording and synchronization, image upload, comments and community interactions, route planning, account system, live location, Community Heatmap, and related functions provided by the project.
 - **User**: Any individual or organization that accesses and/or uses the project.
 - **User account**: A unique digital credential registered and held by a user for advanced features such as cloud synchronization and cross-device access.
 
@@ -82,10 +82,16 @@ Storage behavior depends on whether the user is signed in.
 
 - After registration and sign-in, cloud synchronization covers only **completed-point progress**. Theme, language, layers, filter order, map view, and other UI preferences remain in browser storage.
 - Point progress, accounts, sessions, game-character bindings, and UGC metadata are persisted in Cloudflare D1. Point images are stored in `Cloudflare R2`. `Durable Objects`, `Workers KV`, `Cache API`, and `Upstash Redis` support synchronization coordination, public-content caching, rate limiting, and other operational needs.
-- Live location is processed only in requests, WebSocket connections, and short-lived memory caches. The current implementation does not collect or persist movement history.
-- If a movement-based heat-map program is offered in the future, we will collect the required data only after your separate and explicit authorization and will update our privacy notices before enabling it. Data retained for long-term aggregates will be disassociated from the OEM account and game UID.
+- The project processes current character coordinates for live display through requests, WebSocket connections, and short-lived server memory caches.
 - Game-character authorization credentials are stored with AES-GCM encryption until you unbind the character. Account passwords are stored as one-way hashes.
 - The project does not sell or rent your personal data. It transfers necessary data to service providers or makes other disclosures only to provide the relevant function, fulfill legal duties, or protect service security within the scope described in the [Privacy Policy](./privacy).
+
+### Community Heatmap
+
+- Under the updated privacy notice, enabling official live position sync while signed in enables anonymous contribution by default. You can turn the account-level **Contribute to the community heatmap** setting off or back on at any time in locator settings or the authorization controls. The public heatmap and time-window viewer are available while signed out and with contribution disabled.
+- Opting out immediately stops new observations from entering future hourly aggregates across devices, including through already-open WebSocket connections. Published anonymous counts contain no user or account identifier, so individual contributions cannot be identified for retroactive removal.
+- The server records UTC-hour observations for allowlisted scenes and floors only after quantizing positions to **16 × 16 game-unit cells**. The primary Cloudflare D1 account database `oem-db` stores the contribution preference without coordinates. Counters, temporary deduplication receipts, and aggregate tiles are stored separately in the dedicated Cloudflare D1 database `oem-heatmap`. Heatmap storage and public tiles exclude raw coordinates, individual movements and routes, dwell times, exact observation timestamps, IP addresses, and OEM and game-character identifiers.
+- Each account counts at most once per cell per UTC hour. After the hour closes, only cells with **at least 5 distinct authenticated accounts** are published. All zoom levels, time presets, daily totals and intensity bars, and custom UTC windows use only those hourly releases. See the [Data Collection and Use List](./data-collection) for retention and the [Disclaimer](./disclaimer) for coverage limits.
 
 ### Data security and disclaimer
 
