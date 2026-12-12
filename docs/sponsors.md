@@ -18,7 +18,7 @@ The roster count includes only published profiles. When the list is empty, the p
 
 The sponsorship section links directly to all three platforms and the guide. Old `/community/supporters` links redirect to the localized roster. The former `/sponsors/friendlinks` route redirects to `/sponsors#friendlinks` in the same locale. Maintain community links and technical services separately in `app/[lang]/(site)/sponsors/content.ts`. Neither list requires credentials or implies sponsorship.
 
-Reuse the site’s light/dark palette and a single accent. Use responsive grids and list semantics, stable anchor targets, visible focus states, and initials when an avatar is absent. Keep provider prices and the detailed benefits in the existing support guide or provider pages. The existing Afdian Perlica figure differs between English (¥30) and Simplified Chinese (¥39), so use creator-confirmed plan IDs for mapping instead of copying a threshold from one translation.
+Reuse the site’s light/dark palette and a single accent. Use responsive grids and list semantics, stable anchor targets, visible focus states, and initials when an avatar is absent. Keep provider prices and the detailed benefits in the existing support guide or provider pages. Map Afdian tiers by the creator’s plan IDs. A plan’s displayed price can change independently of its ID.
 
 ## Data contract
 
