@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 320">
+  <defs>
+    <pattern id="grid" width="56" height="56" patternUnits="userSpaceOnUse">
+      <path d="M0 56V0H56" fill="none" stroke="black" opacity=".15"/>
+      <path d="M0 4V0H4M52 0h4v4M0 52v4h4M52 56h4v-4" fill="none" stroke="black" opacity=".66"/>
+    </pattern>
+    <path id="ridge" d="M0-44C25-48 25-76 67-75C114-74 128-33 113-4C98 25 69 14 56 47C42 80 19 70 2 85C-30 113-50 51-80 40C-124 24-138-20-104-45C-64-75-36-39 0-44Z"/>
+    <path id="summit" d="M0-25C26-55 74-55 73-11C72 16 33 31 18 48C2 67-4 62-26 42C-44 26-79 10-72-19C-66-46-34-58 0-25Z"/>
+  </defs>
+  <path fill="url(#grid)" d="M0 0h560v320H0z"/>
+  <g transform="translate(322 152) rotate(-9)" fill="black" fill-opacity=".022" stroke="black" stroke-width=".8" stroke-opacity=".45">
+    <g stroke-width=".42">
+      <use href="#ridge" transform="scale(2.48)"/>
+      <use href="#ridge" transform="scale(2.29)"/>
+      <use href="#ridge" transform="scale(2.12)"/>
+      <use href="#ridge" transform="scale(1.96)" stroke-width=".9"/>
+      <use href="#ridge" transform="scale(1.81)"/>
+      <use href="#ridge" transform="scale(1.68)"/>
+      <use href="#ridge" transform="scale(1.56)"/>
+      <use href="#ridge" transform="scale(1.45)"/>
+    </g>
+    <use href="#ridge" transform="scale(1.35)" stroke-width="1.2"/>
+    <use href="#ridge" transform="scale(1.25)"/>
+    <use href="#ridge" transform="scale(1.16)"/>
+    <use href="#ridge" transform="scale(1.08)"/>
+    <use href="#ridge"/>
+    <path d="M0-38C24-43 31-69 66-66C109-62 118-22 95 0C75 19 60 15 49 42C36 68 23 61 1 76C-26 95-42 48-74 32C-119 9-118-32-89-45C-59-59-31-34 0-38Z" stroke-width="1.5"/>
+    <path d="M0-31C29-43 35-65 67-56C99-47 102-16 84 1C68 17 55 16 38 42C26 60 19 56 3 66C-13 77-35 46-61 30C-99 7-95-27-76-40C-48-58-23-29 0-31Z"/>
+    <g fill-opacity=".06" stroke-opacity=".8" transform="rotate(3)">
+      <use href="#summit"/>
+      <use href="#summit" transform="scale(.87)"/>
+      <use href="#summit" transform="scale(.74)" stroke-width="1.6"/>
+      <use href="#summit" transform="scale(.61)"/>
+      <use href="#summit" transform="scale(.48)" stroke-width="3"/>
+      <path fill-opacity="1" stroke="none" d="M0 19C-5 14-22 4-22-6A12 12 0 0 1 0-13A12 12 0 0 1 22-6C22 4 5 14 0 19Z" transform="translate(0 3) scale(.9)"/>
+    </g>
+  </g>
+</svg>

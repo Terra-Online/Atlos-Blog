@@ -12,7 +12,11 @@
 
 ## Page structure
 
-Use the existing Fumadocs `HomeLayout`, theme tokens, and type on `/sponsors` and its localized URLs. A short introduction thanks the people who keep the map running. The Hall of Fame comes first, with hand-curated names and optional avatar, link, and localized contribution note. The main roster uses an evenly spaced avatar grid without tier headings. An optional neutral bubble in the upper right shows the approved amount with space between the bubble and avatar. Each avatar opens its public alias and platform names when tapped or activated by keyboard. The sync tier still determines ordering. Keep existing sponsor articles reachable through secondary text links. Finish with a `Sponsor us` section with one short statement about what support funds, three text buttons, and the localized existing support guide for perks and details. Resolve the guide’s existing `/community/supporters` links with a locale-aware redirect.
+The localized `/sponsors` page uses the Fumadocs `HomeLayout`, site typography and theme colors. The opening thank-you includes a decorative contour map. The optional Hall of Fame recognizes hand-curated names with an avatar, link and localized contribution note.
+
+The roster count includes only published profiles. When the list is empty, the page keeps the acknowledgment of anonymous supporters and omits the count and grid. Otherwise, each avatar opens a popover with the public alias, platforms and any approved amount. A neutral bubble above the avatar also shows that amount when available. The tier determines ordering and stays private.
+
+The sponsorship section links directly to all three platforms. The guide and existing articles follow as secondary links. Old `/community/supporters` links redirect to the localized roster.
 
 Reuse the site’s light/dark palette and a single accent. Use responsive grids and list semantics, stable anchor targets, visible focus states, and initials when an avatar is absent. Keep provider prices and the detailed benefits in the existing support guide or provider pages. The existing Afdian Perlica figure differs between English (¥30) and Simplified Chinese (¥39), so use creator-confirmed plan IDs for mapping instead of copying a threshold from one translation.
 

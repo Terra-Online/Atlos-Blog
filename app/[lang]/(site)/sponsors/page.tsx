@@ -42,7 +42,7 @@ function Avatar({ alias, avatar, locale }: { alias: string; avatar?: string; loc
   return (
     <span aria-hidden className={styles.avatar}>
       {initials}
-      {avatar && <img src={avatar} alt="" width={44} height={44} loading="lazy" decoding="async" referrerPolicy="no-referrer" />}
+      {avatar && <img src={avatar} alt="" width={56} height={56} loading="lazy" decoding="async" referrerPolicy="no-referrer" />}
     </span>
   );
 }
@@ -59,7 +59,10 @@ export default async function SponsorsPage({ params }: Props) {
     const page = source.getPage(slugs, lang);
     return page?.missingTranslation ? source.getPage(slugs, page.sourceLocale) : page;
   };
-  const articles = [...articleSlugs].map((slug) => resolveArticle(sponsorsSource, slug.split('/')));
+  const articles = [...articleSlugs].map((slug) => ({
+    page: resolveArticle(sponsorsSource, slug.split('/')),
+    label: slug === 'friendlinks' ? text.partners : slug === 'others' ? text.other : undefined,
+  }));
   const guide = resolveArticle(communitySource, ['support-us']);
   const defaultPrefix = `/${i18n.defaultLanguage}`;
   const canonicalUrl = (url: string) => url.startsWith(`${defaultPrefix}/`) ? url.slice(defaultPrefix.length) : url;
@@ -70,7 +73,8 @@ export default async function SponsorsPage({ params }: Props) {
   return (
     <main className={styles.page}>
       <header className={styles.hero}>
-        <h1>{sectionLabels.sponsors[locale]}</h1>
+        <span className={styles.kicker} lang="en">Sponsors</span>
+        <h1>{text.title}</h1>
         <p>{text.intro}</p>
       </header>
 
@@ -96,50 +100,47 @@ export default async function SponsorsPage({ params }: Props) {
         </section>
       )}
 
-      <section id="supporters" aria-label={text.roster}>
-        {hallOfFame.length > 0 && <h2>{text.roster}</h2>}
-        {roster.length === 0 ? (
-          <p className={styles.empty}>{text.empty}</p>
-        ) : (
-          <ul className={styles.avatarWall} role="list">
-            {roster.map(({ alias, avatar, amount, providers }, index) => {
-              const label = amount && new Intl.NumberFormat(locale, {
-                style: 'currency',
-                currency: amount.currency,
-                minimumFractionDigits: Number.isInteger(amount.value) ? 0 : undefined,
-              }).format(amount.value);
-              return (
-                <li key={index}>
-                  <details name="sponsor-avatar" className={styles.supporter}>
-                    <summary aria-label={label ? `${alias}, ${label}` : alias} title={alias}>
+      <section id="supporters" aria-label={text.roster} className={styles.roster}>
+        {roster.length > 0 && (
+          <>
+            <h2>{text.roster} <span className={styles.count}>{roster.length.toLocaleString(locale)}</span></h2>
+            <ul className={styles.avatarWall} role="list">
+              {roster.map(({ alias, avatar, amount, providers }, index) => {
+                const label = amount && new Intl.NumberFormat(locale, {
+                  style: 'currency',
+                  currency: amount.currency,
+                  minimumFractionDigits: Number.isInteger(amount.value) ? 0 : undefined,
+                }).format(amount.value);
+                return (
+                  <li key={index}>
+                    <button
+                      type="button"
+                      popoverTarget={`sponsor-${index}`}
+                      className={styles.supporter}
+                      aria-label={label ? `${alias}, ${label}` : alias}
+                    >
                       <Avatar alias={alias} avatar={avatar} locale={locale} />
-                      {label && <span className={styles.amount} dir="auto" title={label}>{label}</span>}
-                    </summary>
-                    <div className={styles.identity}>
+                      {label && <span className={styles.amount} dir="auto">{label}</span>}
+                    </button>
+                    <div id={`sponsor-${index}`} popover="auto" className={styles.identity}>
                       <p dir="auto">{alias}</p>
                       <p className={styles.detail}>{providers.map(platformName).join(' · ')}</p>
+                      {label && <p className={styles.detail}>{label}</p>}
                     </div>
-                  </details>
-                </li>
-              );
-            })}
-          </ul>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
         )}
+        <p className={styles.credit}>{text.credit}</p>
       </section>
 
-      <nav aria-label={text.articles} className={styles.articles}>
-        <ul>
-          {articles.map((article) => article && (
-            <li key={article.url}>
-              <Link href={canonicalUrl(article.url)} className={styles.textLink}>{article.data.title}</Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-
       <section id="sponsor-us" aria-labelledby="sponsor-title" className={styles.callout}>
-        <h2 id="sponsor-title">{text.sponsor}</h2>
-        <p>{text.funding}</p>
+        <div>
+          <h2 id="sponsor-title">{text.sponsor}</h2>
+          <p>{text.funding}</p>
+        </div>
         <ul className={styles.platformGrid}>
           {sponsorPlatforms.map((provider) => (
             <li key={provider}>
@@ -147,10 +148,13 @@ export default async function SponsorsPage({ params }: Props) {
             </li>
           ))}
         </ul>
-        {guide && (
-          <Link href={canonicalUrl(guide.url)} className={styles.guide}>{text.guide}</Link>
-        )}
       </section>
+      <nav aria-label={text.articles} className={styles.articles}>
+        {guide && <Link href={canonicalUrl(guide.url)} className={styles.textLink}>{text.guide}</Link>}
+        {articles.map(({ page, label }) => page && (
+          <Link key={page.url} href={canonicalUrl(page.url)} className={styles.textLink}>{label ?? page.data.title}</Link>
+        ))}
+      </nav>
     </main>
   );
 }
