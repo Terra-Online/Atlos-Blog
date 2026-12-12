@@ -46,10 +46,10 @@ Static links, the support guide and hand-curated acknowledgments need no credent
 
 ### Cloudflare activation
 
-The checked-in Worker has no `SPONSORS_DB` binding or cron trigger. Without the database the page shows its localized empty state, the scheduled handler makes no provider requests, and `POST /api/sponsors/kofi` returns HTTP 503. With only the database bound, existing approved records can still appear. Removing provider credentials or pausing cron does not revoke an approval.
+The Worker binds `SPONSORS_DB` to `oem-sponsors` and polls every six hours at minute 17 UTC. Without a binding in local development, the page omits the roster, the scheduled handler makes no provider requests, and `POST /api/sponsors/kofi` returns HTTP 503. Removing provider credentials or pausing cron does not revoke an approval.
 
-1. Provision a private D1 database for the roster and add its actual identifier to `wrangler.jsonc`. The binding must be named `SPONSORS_DB`. Set the migration directory to `migrations` and apply the migrations with `pnpm exec wrangler d1 migrations apply SPONSORS_DB --remote` before deployment.
-2. Configure one or both polling providers with the bindings below. Store credentials as Worker secrets and use creator-confirmed IDs for the maps. The site can run without either provider. When ready to poll, add `"triggers": { "crons": ["17 */6 * * *"] }` to Wrangler. This example runs at minute 17 every six hours in UTC. The custom Worker forwards HTTP requests to the generated OpenNext worker and handles the cron trigger with the runtime bindings.
+1. Check the target D1 database and apply outstanding migrations with `pnpm exec wrangler d1 migrations apply SPONSORS_DB --remote` before deployment.
+2. Configure one or both polling providers with the bindings below. Store credentials as Worker secrets and use creator-confirmed IDs for the maps. The custom Worker forwards HTTP requests to OpenNext and handles the cron trigger with the runtime bindings.
 3. To accept Ko-fi payments, configure the token and tier map, then set the creator webhook to `https://blog.opendfieldmap.org/api/sponsors/kofi`. Run Ko-fi's test payment before accepting live events. Payment delivery and name publication are separate.
 
 | Binding | Value |
@@ -112,9 +112,7 @@ ON CONFLICT DO NOTHING;
 Run the provider and SQLite regression tests from the repository root:
 
 ```sh
-sponsor_test_dir="$(mktemp -d)"
-pnpm exec tsc tests/sponsors.test.ts cloudflare-env.d.ts --module commonjs --target es2022 --esModuleInterop --strict --skipLibCheck --outDir "$sponsor_test_dir"
-node --test "$sponsor_test_dir/tests/sponsors.test.js"
+pnpm test
 ```
 
 Build with `pnpm exec opennextjs-cloudflare build` using the installed site fonts. For a local-only D1 integration, place the following config at `.wrangler/sponsors-local/wrangler.jsonc`. Its D1 ID is an isolated test identifier and is used only with `--local`.

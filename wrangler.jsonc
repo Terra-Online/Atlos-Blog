@@ -25,6 +25,13 @@
       "service": "oem-blog"
     }
   ],
-  // For sponsor activation, add the real SPONSORS_DB binding and cron trigger.
-  // See docs/sponsors.md for the migration and binding setup.
+  "d1_databases": [
+    {
+      "binding": "SPONSORS_DB",
+      "database_name": "oem-sponsors",
+      "database_id": "f1900f53-5982-4906-a45b-797316e19310",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "triggers": { "crons": ["17 */6 * * *"] }
 }
