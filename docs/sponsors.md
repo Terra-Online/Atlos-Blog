@@ -121,6 +121,7 @@ Build with `pnpm exec opennextjs-cloudflare build` using the installed site font
 {
   "name": "oem-blog-sponsors-local",
   "main": "../../worker.ts",
+  "keep_names": false,
   "compatibility_date": "2026-03-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": "../../.open-next/assets", "binding": "ASSETS" },

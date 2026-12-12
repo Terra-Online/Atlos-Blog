@@ -2,6 +2,9 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "main": "./worker.ts",
   "name": "oem-blog",
+  // next-themes serializes a function into HTML. Wrangler's __name helper
+  // exists only in the Worker and cannot run in the browser.
+  "keep_names": false,
   "compatibility_date": "2026-03-01",
   "compatibility_flags": [
     "nodejs_compat",
