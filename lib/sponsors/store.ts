@@ -71,13 +71,26 @@ function publicAvatar(url: string | null) {
   if (parsed?.protocol === 'https:' && !parsed.username && !parsed.password) return parsed.href;
 }
 
+const entitlements = `
+  SELECT provider, source_id, rank FROM sponsor_poll_members
+  UNION ALL
+  SELECT 'kofi', source_id, rank FROM sponsor_kofi_payments WHERE rank IS NOT NULL
+`;
+
+// Unlinked records cannot be deduplicated into people across platforms.
+export async function countAnonymousSupport(db: D1Database): Promise<number> {
+  const row = await db.prepare(`
+    SELECT COUNT(*) AS total FROM (${entitlements}) AS e
+    WHERE NOT EXISTS (
+      SELECT 1 FROM sponsor_links AS l WHERE l.provider = e.provider AND l.source_id = e.source_id
+    )
+  `).first<{ total: number }>();
+  return row?.total ?? 0;
+}
+
 export async function getPublicSponsors(db: D1Database): Promise<Sponsor[]> {
   const { results } = await db.prepare(`
-    WITH entitlements AS (
-      SELECT provider, source_id, rank FROM sponsor_poll_members
-      UNION ALL
-      SELECT 'kofi', source_id, rank FROM sponsor_kofi_payments WHERE rank IS NOT NULL
-    )
+    WITH entitlements AS (${entitlements})
     SELECT people.public_alias AS alias, people.public_avatar_url AS avatar,
            people.public_amount AS amount, people.public_currency AS currency, MAX(entitlements.rank) AS rank,
            GROUP_CONCAT(DISTINCT entitlements.provider) AS providers

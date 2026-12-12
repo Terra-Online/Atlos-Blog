@@ -14,7 +14,7 @@
 
 The localized `/sponsors` page uses the Fumadocs `HomeLayout`, site typography and theme colors. Keep the introduction brief and describe what contributions fund. The optional acknowledgments recognize hand-curated names with an avatar, link and localized contribution note.
 
-The roster count includes only published profiles. When the list is empty, the page omits the count, grid and listing notice. Otherwise, each avatar opens a popover with the public alias, platforms and any approved amount. A neutral bubble above the avatar also shows that amount when available. The tier determines ordering and stays private.
+The roster count includes only published profiles. Eligible unlinked records receive a separate anonymous thank-you. This counts platform records, since multiple payments can come from one person. If both groups are empty the page omits the section. Each avatar opens a popover with the public alias, platforms and any approved amount. A neutral bubble above the avatar also shows that amount when available. The tier determines ordering and stays private.
 
 The sponsorship section links directly to all three platforms and the guide. Old `/community/supporters` links redirect to the localized roster. The former `/sponsors/friendlinks` route redirects to `/sponsors#friendlinks` in the same locale. Maintain community links and technical services separately in `app/[lang]/(site)/sponsors/content.ts`. Neither list requires credentials or implies sponsorship.
 
@@ -69,6 +69,8 @@ Omit all bindings for an unused polling provider. A partial configuration fails 
 D1 stores rotated Patreon credentials in `sponsor_patreon_oauth`, scoped to the configured client and campaign. Restrict access to the database and its exports accordingly. To reauthorize a revoked client or recover from a rotation interrupted before persistence, pause polling, update the creator token secrets, remove that client's matching saved OAuth row, and resume polling. The prior roster remains available through reauthorization.
 
 ### Approving a public alias and linking records
+
+An eligible public Ko-fi payment can opt in at first delivery by using the entire message `#OEM-CREDIT Your Name`. The signed webhook creates an independent alias and link atomically with the payment. No payer name, email, amount or message body is published. Repeated deliveries cannot replace a name or restore a revoked link. A private retry suppresses the corresponding payment. For prior support or corrections, verify the request through the original platform before making the changes below.
 
 Confirm that the supporter consents to publishing the exact alias and platform name, then add the alias to `sponsor_people` and the verified private identity to `sponsor_links`. Use Afdian's `user.user_id`, Patreon's campaign member ID, and the Ko-fi payment's stored `source_id`. Use the same person ID only when the supporter confirms all linked records. Matching aliases, account names, and email addresses never link records. Entries appear only while they have at least one eligible record. Ko-fi callbacks identify payments individually. Link additional payments explicitly when they should count toward an approved alias. A linked payment reflects historical support and remains eligible unless removed by a maintainer or marked private. For an opt-out, delete the person's row or remove the specific link. An approval change takes effect on the next request.
 

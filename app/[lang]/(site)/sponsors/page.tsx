@@ -4,7 +4,7 @@ import { sectionLabels } from '@/lib/i18n';
 import { communitySource, resolveArticle, sponsorsSource } from '@/lib/source';
 import { getSponsorsEnv } from '@/lib/sponsors/cloudflare';
 import { providers as sponsorPlatforms, type Provider } from '@/lib/sponsors/model';
-import { getPublicSponsors } from '@/lib/sponsors/store';
+import { countAnonymousSupport, getPublicSponsors } from '@/lib/sponsors/store';
 import { communityLinks, copy, hallOfFame, platforms, tools } from './content';
 import styles from './page.module.css';
 
@@ -24,12 +24,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 async function readRoster() {
   const { SPONSORS_DB: db } = getSponsorsEnv();
-  if (!db) return [];
+  if (!db) return;
   try {
-    return await getPublicSponsors(db);
+    const [roster, anonymous] = await Promise.all([getPublicSponsors(db), countAnonymousSupport(db)]);
+    return { roster, anonymous };
   } catch {
     console.error('Could not read the public sponsor roster.');
-    return [];
   }
 }
 
@@ -51,7 +51,7 @@ export default async function SponsorsPage({ params }: Props) {
   const { lang } = await params;
   const locale = lang as Locale;
   const text = copy[locale] ?? copy.en;
-  const roster = await readRoster();
+  const { roster = [], anonymous = 0 } = await readRoster() ?? {};
   const guide = resolveArticle(communitySource, ['support-us'], lang);
   const details = resolveArticle(sponsorsSource, ['others'], lang);
   const platformName = (provider: Provider) => provider === 'afdian'
@@ -88,10 +88,10 @@ export default async function SponsorsPage({ params }: Props) {
         </section>
       )}
 
-      {roster.length > 0 && (
+      {(roster.length > 0 || anonymous > 0) && (
         <section id="supporters" aria-label={text.roster} className={styles.roster}>
-          <h2>{text.roster} <span className={styles.count}>{roster.length.toLocaleString(locale)}</span></h2>
-          <ul className={styles.avatarWall} role="list">
+          <h2>{text.roster} {roster.length > 0 && <span className={styles.count}>{roster.length.toLocaleString(locale)}</span>}</h2>
+          {roster.length > 0 && <ul className={styles.avatarWall} role="list">
             {roster.map(({ alias, avatar, amount, providers }, index) => {
               const label = amount && new Intl.NumberFormat(locale, {
                 style: 'currency',
@@ -117,8 +117,11 @@ export default async function SponsorsPage({ params }: Props) {
                 </li>
               );
             })}
-          </ul>
-          <p className={styles.credit}>{text.credit}</p>
+          </ul>}
+          {anonymous > 0 && <p className={styles.anonymous}>{text.anonymous.replace('{count}', anonymous.toLocaleString(locale))}</p>}
+          <p className={styles.credit}>
+            {text.credit} {guide && <Link href={guide.url} className={styles.textLink}>{text.guide}</Link>}
+          </p>
         </section>
       )}
 

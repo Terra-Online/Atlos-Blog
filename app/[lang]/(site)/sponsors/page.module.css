@@ -248,6 +248,11 @@
   font-weight: 400;
 }
 
+.page .anonymous {
+  margin-block: .75rem .35rem;
+  line-height: 1.65;
+}
+
 .page .credit {
   font-size: .875rem;
 }

@@ -6,6 +6,7 @@ type Copy = {
   intro: string;
   hall: string;
   roster: string;
+  anonymous: string;
   credit: string;
   friends: string;
   editor: string;
@@ -24,7 +25,8 @@ export const copy: Record<Locale, Copy> = {
     title: 'Project support',
     intro: 'Open Endfield Map is maintained by the community. Thank you for supporting the project.',
     hall: 'Special thanks',
-    roster: 'Sponsors',
+    roster: 'Acknowledgments',
+    anonymous: 'Thank you for {count} contributions made without a public credit.',
     credit: 'Only sponsors who opt in are listed.',
     friends: 'Community links',
     editor: 'Blueprint editor',
@@ -41,7 +43,8 @@ export const copy: Record<Locale, Copy> = {
     title: '赞助与致谢',
     intro: '终末地地图集由社区共同维护。感谢各位对项目的支持。',
     hall: '特别鸣谢',
-    roster: '赞助者名单',
+    roster: '赞助致谢',
+    anonymous: '感谢 {count} 份未署名的支持。',
     credit: '仅列出同意公开署名的赞助者。',
     friends: '友情链接',
     editor: '蓝图编辑器',
@@ -58,7 +61,8 @@ export const copy: Record<Locale, Copy> = {
     title: '贊助與致謝',
     intro: '終末地地圖集由社群共同維護。感謝各位對項目的支持。',
     hall: '特別鳴謝',
-    roster: '贊助者名單',
+    roster: '贊助致謝',
+    anonymous: '感謝 {count} 份未署名的支持。',
     credit: '僅列出同意公開署名的贊助者。',
     friends: '友情連結',
     editor: '藍圖編輯器',
@@ -75,7 +79,8 @@ export const copy: Record<Locale, Copy> = {
     title: 'ご支援について',
     intro: '終末地マップ集はコミュニティが運営しています。ご支援ありがとうございます。',
     hall: '特別協力',
-    roster: 'スポンサー一覧',
+    roster: 'ご支援へのお礼',
+    anonymous: 'お名前を掲載していない {count} 件のご支援にも、心より感謝いたします。',
     credit: '掲載に同意された方のお名前のみ表示しています。',
     friends: '関連サイト',
     editor: '設計図エディター',
@@ -92,7 +97,8 @@ export const copy: Record<Locale, Copy> = {
     title: '프로젝트 후원',
     intro: 'Open Endfield Map은 커뮤니티가 운영합니다. 후원해 주신 분들께 감사드립니다.',
     hall: '특별 기여자',
-    roster: '후원자 명단',
+    roster: '후원에 감사드립니다',
+    anonymous: '이름을 공개하지 않은 후원 {count}건에도 감사드립니다.',
     credit: '이름 공개에 동의한 후원자만 표시합니다.',
     friends: '관련 사이트',
     editor: '설계도 편집기',
@@ -109,7 +115,8 @@ export const copy: Record<Locale, Copy> = {
     title: 'Поддержка проекта',
     intro: 'Карту Open Endfield Map развивает сообщество. Спасибо за поддержку проекта.',
     hall: 'Особая благодарность',
-    roster: 'Спонсоры',
+    roster: 'Благодарности',
+    anonymous: 'Спасибо за поддержку без указания имени ({count}).',
     credit: 'В списке указаны только те, кто согласился на публикацию имени.',
     friends: 'Сайты сообщества',
     editor: 'Редактор чертежей',

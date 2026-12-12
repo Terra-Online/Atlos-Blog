@@ -83,11 +83,37 @@ export async function handleKofi(request: Request, env: SponsorsEnv): Promise<Re
   }
 
   const sourceId = transactionId ? `transaction:${transactionId}` : `message:${messageId}`;
+  const rank = paymentRank(payload, membershipTiers);
+  // Only an explicit, single-line credit request may supply a public alias.
+  // Never infer one from the payer name, email or arbitrary message text.
+  const alias = rank !== null && typeof payload.message === 'string'
+    ? /^#OEM-CREDIT ([\p{L}\p{N}][\p{L}\p{M}\p{N}_ -]{0,31})$/u.exec(payload.message.trim())?.[1]
+    : undefined;
   try {
     // If the IDs arrived separately, filling in either row would violate uniqueness.
     // Suppress both in one transaction without moving either approval to a different source.
     const split = '(SELECT COUNT(*) FROM sponsor_kofi_payments WHERE transaction_id = ? OR message_id = ?) > 1';
-    await db.batch([
+    const statements: D1PreparedStatement[] = [];
+    if (alias) {
+      const person = crypto.randomUUID();
+      // Run before the payment upsert in the same transaction. A replay must
+      // never re-create a withdrawn credit or change an existing identity.
+      statements.push(
+        db.prepare(`
+          INSERT INTO sponsor_people (id, public_alias)
+          SELECT ?, ? WHERE NOT EXISTS (
+            SELECT 1 FROM sponsor_kofi_payments WHERE transaction_id = ? OR message_id = ?
+          ) AND NOT EXISTS (
+            SELECT 1 FROM sponsor_links WHERE provider = 'kofi' AND source_id = ?
+          )
+        `).bind(person, alias, transactionId, messageId, sourceId),
+        db.prepare(`
+          INSERT INTO sponsor_links (provider, source_id, person_id)
+          SELECT 'kofi', ?, id FROM sponsor_people WHERE id = ?
+        `).bind(sourceId, person),
+      );
+    }
+    statements.push(
       db.prepare(`
         UPDATE sponsor_kofi_payments SET rank = NULL
         WHERE (transaction_id = ? OR message_id = ?) AND ${split}
@@ -106,9 +132,10 @@ export async function handleKofi(request: Request, env: SponsorsEnv): Promise<Re
             WHEN sponsor_kofi_payments.message_id <> excluded.message_id THEN NULL
             ELSE sponsor_kofi_payments.rank
           END
-      `).bind(sourceId, transactionId, messageId, paymentRank(payload, membershipTiers),
+      `).bind(sourceId, transactionId, messageId, rank,
         transactionId, messageId, payload.is_public ? 0 : 1),
-    ]);
+    );
+    await db.batch(statements);
   } catch {
     return new Response(null, { status: 503 });
   }

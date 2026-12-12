@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { handleKofi } from '../lib/sponsors/kofi';
 import { rankMap, type SponsorsEnv } from '../lib/sponsors/model';
 import { ProviderResponseError, pullAfdian, pullPatreon } from '../lib/sponsors/polling';
-import { acquireLease, getPublicSponsors, replaceSnapshot } from '../lib/sponsors/store';
+import { acquireLease, countAnonymousSupport, getPublicSponsors, replaceSnapshot } from '../lib/sponsors/store';
 import { syncSponsors } from '../lib/sponsors/sync';
 
 function dbForTest() {
@@ -263,6 +263,27 @@ test('Ko-fi authenticates, deduplicates both IDs, and suppresses private and uns
     ['transaction:t7', null], ['transaction:t8', 2], ['transaction:t9', null], ['transaction:transaction1', null],
   ]);
   assert.doesNotMatch(JSON.stringify(stored), /private@example|Creator-only|15\.00/);
+});
+
+test('credits require an explicit first public delivery and cannot be replayed after withdrawal', async () => {
+  const { sql, db } = dbForTest();
+  const env = { SPONSORS_DB: db, KOFI_VERIFICATION_TOKEN: 'test-token', KOFI_MEMBERSHIP_TIERS: '{}' };
+  const submit = (id: string, message: string, is_public = true) =>
+    handleKofi(kofiRequest({ message, is_public, kofi_transaction_id: id, message_id: 'm' + id }), env);
+  sql.exec("INSERT INTO sponsor_poll_members VALUES ('afdian', 'private-user', 0)");
+  assert.equal((await submit('1', '#OEM-CREDIT 小枫 7')).status, 200);
+  await submit('1', '#OEM-CREDIT Replacement');
+  await submit('2', '#OEM-CREDIT Private', false);
+  await submit('3', '#OEM-CREDIT email@example.org');
+  await submit('4', '#OEM-CREDIT Alias\nMore content');
+  assert.deepEqual(await getPublicSponsors(db), [{ alias: '小枫 7', providers: ['kofi'], tier: 'laevatain' }]);
+  assert.equal(await countAnonymousSupport(db), 3);
+  sql.exec('DELETE FROM sponsor_people');
+  await submit('1', '#OEM-CREDIT 小枫 7');
+  assert.deepEqual(await getPublicSponsors(db), []);
+  assert.equal(await countAnonymousSupport(db), 4);
+  await submit('1', '#OEM-CREDIT 小枫 7', false);
+  assert.equal(await countAnonymousSupport(db), 3);
 });
 
 test('a private Ko-fi retry suppresses separately stored IDs without transferring consent', async () => {
