@@ -27,7 +27,7 @@ description: Disclaimer and assumption-of-risk notice for Open Endfield Map.
 
 ## Community Heatmap coverage
 
-Heatmap collection and publication are currently disabled. The planned heatmap would update periodically and show only participating players’ in-game activity. A blank area could mean that too few players contributed there.
+Heatmap collection and publication are currently disabled. The planned heatmap would update periodically and show only participating players’ combined in-game activity. In both “Past 90 days” and “All time,” a cell’s total would include only hours when enough distinct accounts contributed there. A cell could appear blank even if players visited it.
 
 ## Exceptional events and service interruption
 

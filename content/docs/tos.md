@@ -88,7 +88,9 @@ Storage behavior depends on whether the user is signed in.
 
 #### Community Heatmap
 
-Heatmap collection and publication are currently disabled. Under the current plan, signed-in users of live position sync would contribute by default and could opt out for their account in location sync settings. See the [Privacy Policy](./privacy) for details.
+Heatmap collection and publication are currently disabled. If collection starts, signed-in users of live position sync would contribute by default. You can opt out for your entire account before you bind a character or start tracking, or in location sync settings.
+
+We would keep all records in the dedicated heatmap database indefinitely, including unpublished counts and pseudonymous tags used to prevent double counting. Opting out or deleting your account would stop future contributions and leave existing heatmap records intact. See the [Privacy Policy](./privacy#community-heatmap) for details.
 
 ### Data security and disclaimer
 
