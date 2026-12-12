@@ -5,7 +5,7 @@ description: Privacy policy for Open Endfield Map.
 
 ## Introduction
 
-Welcome to **Open Endfield Map** ("we," "the project," "OEM," or "us"). This policy explains how we process data when you browse the map, register an account, synchronize point progress, submit community content, bind a game character, or use live position sync and the Community Heatmap.
+Welcome to **Open Endfield Map** ("we," "the project," "OEM," or "us"). This policy explains how we process data when you browse the map, register an account, synchronize point progress, submit community content, bind a game character, or use live position sync. It also covers the planned Community Heatmap.
 
 The project uses a local-first design for client interaction state, but this does not mean that all access occurs offline. Map resources, public UGC, sign-in, and other API requests still pass through our servers and infrastructure providers.
 
@@ -30,7 +30,7 @@ For an overview of fields processed by each feature, see the [Personal Informati
 * **Cloud point progress**: Completed-point IDs and the version, checksum, update time, and operation identifiers needed for synchronization.
 * **Aggregate progress statistics**: Completion totals for each point and the total number of synchronized users. The statistics service updates aggregates from progress deltas and does not receive user IDs for producing them.
 * When **live location** is enabled, we retrieve current character coordinates and connection status from the official game service.
-* For the **Community Heatmap**, we process your contribution preference and activity counts by broad in-game area and time window.
+* The planned **Community Heatmap** would use your account’s contribution preference and hourly activity counts for each in-game grid cell.
 
 ### State kept only in the browser
 
@@ -40,9 +40,13 @@ Theme, language, sidebar state, filter order, layer visibility preferences, map 
 
 ## Community Heatmap
 
-Live position sync contributes to the public heatmap by default when you are signed in. You can turn contribution off in location sync settings. This applies to all your devices. Anyone can view the heatmap and choose a time range.
+**Heatmap collection and publication are currently disabled.** Using live position sync does not contribute to the heatmap.
 
-We keep anonymous in-game activity counts separate from your account. Areas appear only after enough players contribute. Published counts cannot be linked back to individual players for removal. We keep hourly detail for **90 days** and cumulative counts while the feature operates.
+Under the current plan, contribution would be on by default when you use live position sync while signed in. You could opt out in location sync settings for all characters and devices on your account. Anyone could view totals for the past 90 days or for all time.
+
+We would use a temporary identifier to count each account at most once per hour in each 2 m × 2 m in-game cell. Both views would include a cell’s hourly count only if enough distinct accounts contributed that hour.
+
+We would store anonymous counts separately from your account. Individual contributions cannot be removed from published totals. We would keep hourly detail for **90 days** and cumulative totals while the feature operates.
 
 ---
 
@@ -50,7 +54,7 @@ We keep anonymous in-game activity counts separate from your account. Areas appe
 
 | Provider | Data it may process | Purpose |
 | :--- | :--- | :--- |
-| **Cloudflare** | IP address, request information, account and session records, progress, binding records, UGC metadata and images, and Community Heatmap data | CDN, DDoS protection, Workers, D1, R2, KV, Durable Objects, Queue, and image processing |
+| **Cloudflare** | IP address, request information, account and session records, progress, binding records, UGC metadata and images, and data for the planned Community Heatmap | CDN, DDoS protection, Workers, D1, R2, KV, Durable Objects, Queue, and image processing |
 | **Upstash** | IP- or user-scoped rate-limit identifiers, time-window records, and selected short-lived caches | API rate limiting and operational caching |
 | **OpenAI** | Comment text and point images awaiting moderation | Automated content-safety moderation; indeterminate results and failed calls proceed to human review |
 | **Google Cloud Translation** | Approved public comment text | Pre-generated common-language translations, on-demand machine translation, and translation caching |
@@ -65,7 +69,7 @@ We do not sell or rent your personal data to third parties. These providers have
 
 1. Create and maintain accounts and send verification codes and password-reset messages;
 2. Synchronize completed points across devices, resolve progress conflicts, and update aggregate completion statistics;
-3. Bind game characters, refresh authorization, display the character's location in the current session, and publish anonymous Community Heatmap counts.
+3. Bind game characters, refresh authorization, and display the character's location in the current session. The planned Community Heatmap would use these locations to produce anonymous counts.
 4. Receive, moderate, display, and manage point images, comments, and community interactions;
 5. Pre-generate selected common-language translations of public comments and provide on-demand machine translation;
 6. Apply rate limits, protect security, troubleshoot failures, and produce necessary service statistics;
@@ -113,7 +117,7 @@ We share or disclose data only within the following scope:
 
 1. Transfer the minimum data necessary for the corresponding function to the providers listed above;
 2. Publicly display approved point images, comments, public author information, and interaction statistics that you choose to submit;
-3. Publish anonymous Community Heatmap counts for areas that meet the minimum anonymity threshold.
+3. If the Community Heatmap launches, publish only anonymous counts that meet the minimum contributor threshold for each cell and hour.
 4. Disclose information when required by law, valid legal process, or the need to protect users or service security;
 5. Process data in other circumstances with your separate consent.
 

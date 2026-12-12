@@ -6,7 +6,7 @@ description: Terms governing use of Open Endfield Map.
 ## Definitions and background
 
 - **Project**: The [Open Endfield Map](https://opendfieldmap.org/) website and related services developed and maintained by the development team, including contributors in [OEM-1](https://github.com/orgs/Terra-Online/teams/oem-1) such as [cirisus](https://github.com/cirisus), [mwx0621](https://github.com/mwx0621), and [502y](https://github.com/502y). The project provides map viewing, point analysis, progress tracking, cloud synchronization, and related functions based on in-game data.
-- **Service**: The current or future map display, point browsing, progress recording and synchronization, image upload, comments and community interactions, route planning, account system, live location, Community Heatmap, and related functions provided by the project.
+- **Service**: The current or future map display, point browsing, progress recording and synchronization, image upload, comments and community interactions, route planning, account system, live location, the planned Community Heatmap, and related functions provided by the project.
 - **User**: Any individual or organization that accesses and/or uses the project.
 - **User account**: A unique digital credential registered and held by a user for advanced features such as cloud synchronization and cross-device access.
 
@@ -88,7 +88,7 @@ Storage behavior depends on whether the user is signed in.
 
 #### Community Heatmap
 
-If you use live position sync while signed in, heatmap contribution is on by default. You can change it in location sync settings. See the [Privacy Policy](./privacy) for how heatmap data is handled.
+Heatmap collection and publication are currently disabled. Under the current plan, signed-in users of live position sync would contribute by default and could opt out for their account in location sync settings. See the [Privacy Policy](./privacy) for details.
 
 ### Data security and disclaimer
 

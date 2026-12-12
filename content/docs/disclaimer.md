@@ -27,7 +27,7 @@ description: Disclaimer and assumption-of-risk notice for Open Endfield Map.
 
 ## Community Heatmap coverage
 
-The heatmap shows activity from participating players in the game and updates periodically. A blank area can still have activity below the display threshold.
+Heatmap collection and publication are currently disabled. The planned heatmap would update periodically and show only participating players’ in-game activity. A blank area could mean that too few players contributed there.
 
 ## Exceptional events and service interruption
 
