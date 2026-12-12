@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { NextRequest } from 'next/server';
-import { localeCookie } from '../lib/i18n';
+import { articleHref, localeCookie } from '../lib/i18n';
 import { middleware } from '../middleware';
 
 function visit(path: string, accept = 'zh-TW', saved = '') {
@@ -15,6 +15,13 @@ test('explicit language takes precedence without writing the preference cookie',
   assert.equal(article.headers.get('location'), null);
   assert.equal(article.headers.get('set-cookie'), null);
   assert.equal(visit('/ja').headers.get('x-middleware-rewrite'), 'https://blog.opendfieldmap.org/ja/home');
+});
+
+test('article links retain the current locale without rewriting assets or other languages', () => {
+  assert.equal(articleHref('/docs/privacy?a=1#data', 'ko'), '/ko/docs/privacy?a=1#data');
+  for (const href of ['/ja/docs/privacy', '/blogs/fig.webp?x=1', '#links', './tos', '//example.org/docs', '/api/search']) {
+    assert.equal(articleHref(href, 'ko'), href);
+  }
 });
 
 test('legacy URLs use the saved choice, weighted browser languages and Chinese script variants', () => {

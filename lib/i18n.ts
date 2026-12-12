@@ -30,6 +30,14 @@ export function localizePath(path: string, lang: string) {
   return rest && rest !== 'home' ? `/${lang}/${rest}` : `/${lang}`;
 }
 
+// Absolute page links in older MDX should stay in the article's language,
+// even when the visitor's saved preference is for a different language.
+export function articleHref(href: string | undefined, lang: string) {
+  if (!href || !/^\/(?:blogs|community|docs|sponsors)(?:[/?#]|$)/.test(href)) return href;
+  if (/\.[^/]+$/.test(href.split(/[?#]/, 1)[0])) return href;
+  return `/${lang}${href}`;
+}
+
 export function preferredLanguage(saved: string | undefined, header: string | null) {
   if (saved && i18n.languages.includes(saved)) return saved;
   let best = i18n.defaultLanguage;

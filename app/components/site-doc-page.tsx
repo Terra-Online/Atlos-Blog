@@ -1,10 +1,9 @@
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from 'fumadocs-ui/layouts/docs/page';
 import defaultMdxComponents from 'fumadocs-ui/mdx';
 import { Lightbox } from 'fumadocs-ui/components/image-zoom';
-import { postDate } from '@/lib/i18n';
+import { articleHref, i18n, postDate } from '@/lib/i18n';
 import { notFound } from 'next/navigation';
 import { getGitAuthorsForContentPath, resolveContentLastModified } from '@/lib/git-authors';
-import { i18n } from '@/lib/i18n';
 import { resolveArticle, type source } from '@/lib/source';
 import { AuthorMeta } from './author-meta';
 import { MdxImage } from './mdx-image';
@@ -64,7 +63,11 @@ export function articleRoute(collection: typeof source) {
     const body = MDX ? (
       <DocsBody className={docs ? 'site-docs-body site-prose-body' : 'blog-post-body site-prose-body'}>
         <Lightbox>
-          <MDX components={{ ...defaultMdxComponents, img: MdxImage }} />
+          <MDX components={{
+            ...defaultMdxComponents,
+            img: MdxImage,
+            a: ({ href, ...props }) => <defaultMdxComponents.a {...props} href={articleHref(href, lang)} />,
+          }} />
         </Lightbox>
       </DocsBody>
     ) : (
