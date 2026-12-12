@@ -5,7 +5,7 @@ import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import { test } from 'node:test';
 import { handleKofi } from '../lib/sponsors/kofi';
 import { rankMap, type SponsorsEnv } from '../lib/sponsors/model';
-import { pullAfdian, pullPatreon } from '../lib/sponsors/polling';
+import { ProviderResponseError, pullAfdian, pullPatreon } from '../lib/sponsors/polling';
 import { acquireLease, getPublicSponsors, replaceSnapshot } from '../lib/sponsors/store';
 import { syncSponsors } from '../lib/sponsors/sync';
 
@@ -47,7 +47,7 @@ function afdianSponsor(user_id: string, plan_id?: string, all_sum_amount = '10.0
   return { user: { user_id, name: 'Creator-only name' }, current_plan: { plan_id }, all_sum_amount };
 }
 
-function patreonMember(id: string, tierIds: string[], cents = 1_500, status = 'active_patron', freeTrial = false) {
+function patreonMember(id: string, tierIds: string[], cents = 1_500, status: string | null = 'active_patron', freeTrial = false) {
   return {
     type: 'member',
     id,
@@ -72,6 +72,13 @@ function patreonPage(data: unknown[], options: { total?: number; cursor?: string
     meta: { pagination: { total: options.total ?? data.length, cursors: { next: options.cursor } } },
   });
 }
+
+test('provider redirects fail without forwarding credentials and use a Workers-supported mode', async () => {
+  await assert.rejects(pullPatreon('campaign', 'fake-token', new Map(), async (_url, init) => {
+    assert.equal(init?.redirect, 'manual');
+    return Response.redirect('https://example.invalid/redirect', 307);
+  }), (error) => error instanceof ProviderResponseError && error.status === 307);
+});
 
 test('Afdian signs all pages and maps the current plan without deriving rank from spend', async () => {
   let pages = 0;
@@ -102,7 +109,7 @@ test('Patreon follows its cursor, skips free and former members, and chooses the
     if (++pages === 1) {
       return patreonPage([
         patreonMember('paid', ['free', 'basic', 'high']),
-        patreonMember('free', ['free'], 0),
+        patreonMember('free', ['free'], 0, null),
         patreonMember('trial', ['high'], 3_000, 'active_patron', true),
       ], { total: 5, cursor: 'next', tiers: { free: 0, basic: 700, high: 3_000 } });
     }
@@ -121,6 +128,41 @@ test('Patreon follows its cursor, skips free and former members, and chooses the
     meta: { pagination: { total: 2 } },
     links: { next: 'https://example.invalid/?page[cursor]=bad' },
   })), /next link/);
+});
+
+test('missing bindings leave polling and webhooks disabled, and partial configs make no requests', async () => {
+  const { db, sql } = dbForTest();
+  let requests = 0;
+  const fetcher = async () => {
+    requests++;
+    throw new Error('Unexpected provider request.');
+  };
+  await syncSponsors({}, fetcher);
+  await syncSponsors({ SPONSORS_DB: db }, fetcher);
+  await syncSponsors({ AFDIAN_USER_ID: 'creator', AFDIAN_API_TOKEN: 'fake', AFDIAN_PLAN_TIERS: '{}' }, fetcher);
+  await assert.rejects(syncSponsors({
+    SPONSORS_DB: db, AFDIAN_API_TOKEN: 'fake', PATREON_CLIENT_SECRET: 'fake',
+  }, fetcher), { message: 'Sponsor sync failed: Afdian, Patreon.' });
+  assert.equal(requests, 0);
+  assert.equal(sql.prepare('SELECT COUNT(*) AS count FROM sponsor_poll_state').get()?.count, 0);
+  assert.equal((await handleKofi(kofiRequest(), { SPONSORS_DB: db })).status, 503);
+  assert.equal((await handleKofi(kofiRequest(), { SPONSORS_DB: db, KOFI_VERIFICATION_TOKEN: 'test-token' })).status, 503);
+});
+
+test('incomplete Patreon eligibility cannot replace a valid roster', async () => {
+  const { db, sql } = dbForTest();
+  const env = {
+    SPONSORS_DB: db, PATREON_CAMPAIGN_ID: 'campaign', PATREON_CLIENT_ID: 'client',
+    PATREON_CLIENT_SECRET: 'fake', PATREON_ACCESS_TOKEN: 'fake', PATREON_REFRESH_TOKEN: 'fake', PATREON_TIER_IDS: '{}',
+  };
+  await syncSponsors(env, async () => patreonPage([patreonMember('before', [])]));
+  for (const missing of ['patron_status', 'is_free_trial']) {
+    const member = patreonMember('incomplete', []);
+    const attributes = { ...member.attributes, [missing]: undefined };
+    await assert.rejects(syncSponsors(env, async () => patreonPage([{ ...member, attributes }])),
+      { message: 'Sponsor sync failed: Patreon.' });
+    assert.deepEqual(sql.prepare('SELECT source_id FROM sponsor_poll_members').all().map((row) => row.source_id), ['before']);
+  }
 });
 
 test('complete snapshots commit atomically per provider, including empty pulls, and preserve token rotations', async () => {
@@ -214,13 +256,66 @@ test('Ko-fi authenticates, deduplicates both IDs, and suppresses private and uns
   await handleKofi(kofiRequest({ message_id: 'm6', kofi_transaction_id: 't6', amount: '7.00' }), env);
   await handleKofi(kofiRequest({ message_id: 'm7', kofi_transaction_id: 't7', amount: '4.99' }), env);
   await handleKofi(kofiRequest({ message_id: 'm8', kofi_transaction_id: 't8', amount: '15.00' }), env);
+  await handleKofi(kofiRequest({ message_id: 'm9', kofi_transaction_id: 't9', type: 'Subscription', tier_name: 'Partner ' }), env);
   const stored = sql.prepare('SELECT * FROM sponsor_kofi_payments ORDER BY source_id').all();
   assert.deepEqual(stored.map((row) => [row.source_id, row.rank]), [
     ['transaction:t2', 3], ['transaction:t3', null], ['transaction:t5', 0], ['transaction:t6', 1],
-    ['transaction:t7', null], ['transaction:t8', 2], ['transaction:transaction1', null],
+    ['transaction:t7', null], ['transaction:t8', 2], ['transaction:t9', null], ['transaction:transaction1', null],
   ]);
   assert.doesNotMatch(JSON.stringify(stored), /private@example|Creator-only|15\.00/);
 });
+
+test('a private Ko-fi retry suppresses separately stored IDs without transferring consent', async () => {
+  const { db, sql } = dbForTest();
+  const env = { SPONSORS_DB: db, KOFI_VERIFICATION_TOKEN: 'test-token', KOFI_MEMBERSHIP_TIERS: '{}' };
+  assert.equal((await handleKofi(kofiRequest({ kofi_transaction_id: undefined }), env)).status, 200);
+  assert.equal((await handleKofi(kofiRequest({ message_id: undefined }), env)).status, 200);
+  assert.deepEqual(await getPublicSponsors(db), []);
+  sql.exec(`
+    INSERT INTO sponsor_people (id, public_alias) VALUES ('one', 'One'), ('two', 'Two');
+    INSERT INTO sponsor_links VALUES ('kofi', 'message:message1', 'one'), ('kofi', 'transaction:transaction1', 'two');
+  `);
+  assert.equal((await getPublicSponsors(db)).length, 2);
+  assert.equal((await handleKofi(kofiRequest({ is_public: false }), env)).status, 200);
+  assert.deepEqual(await getPublicSponsors(db), []);
+  assert.equal((await handleKofi(kofiRequest(), env)).status, 200);
+  assert.deepEqual(await getPublicSponsors(db), []);
+  assert.equal(sql.prepare('SELECT COUNT(*) AS count FROM sponsor_links').get()?.count, 2);
+});
+
+for (const [changed, matched] of [
+  ['message_id', 'kofi_transaction_id'],
+  ['kofi_transaction_id', 'message_id'],
+]) {
+  test(`Ko-fi suppresses an approved payment when a retry changes ${changed}`, async () => {
+    const { db, sql } = dbForTest();
+    const env = { SPONSORS_DB: db, KOFI_VERIFICATION_TOKEN: 'test-token', KOFI_MEMBERSHIP_TIERS: '{}' };
+    async function deliver(overrides: Record<string, unknown> = {}) {
+      assert.equal((await handleKofi(kofiRequest(overrides), env)).status, 200);
+    }
+
+    await deliver({ message_id: undefined });
+    sql.exec(`
+      INSERT INTO sponsor_people (id, public_alias) VALUES ('one', 'One');
+      INSERT INTO sponsor_links VALUES ('kofi', 'transaction:transaction1', 'one');
+    `);
+    await deliver();
+    await deliver({ [changed]: undefined, amount: '5.00' });
+    assert.deepEqual(await getPublicSponsors(db), [{ alias: 'One', tier: 'laevatain', providers: ['kofi'] }]);
+
+    await deliver({ [changed]: 'other' });
+    assert.deepEqual(await getPublicSponsors(db), []);
+    await deliver({ [changed]: 'other', [matched]: undefined, is_public: false });
+    assert.deepEqual(await getPublicSponsors(db), []);
+    await deliver();
+    assert.deepEqual(await getPublicSponsors(db), []);
+    const linked = sql.prepare(`
+      SELECT transaction_id, message_id FROM sponsor_kofi_payments JOIN sponsor_links USING (source_id)
+      WHERE provider = 'kofi' AND person_id = 'one'
+    `).all();
+    assert.deepEqual(linked.map((row) => [row.transaction_id, row.message_id]), [['transaction1', 'message1']]);
+  });
+}
 
 test('public projection requires approval and merges only explicit links, choosing the highest rank', async () => {
   const { sql, db } = dbForTest();

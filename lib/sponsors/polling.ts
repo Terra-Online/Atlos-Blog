@@ -3,11 +3,14 @@ import { identifier, record, type Entitlement } from './model';
 
 const maxPages = 100;
 const timeoutMs = 12_000;
+// Patreon uses null for members without a patron status. An omitted field is an incomplete response.
+const patreonStatuses = new Set<unknown>([null, 'active_patron', 'declined_patron', 'former_patron']);
 
 async function requestJson(fetcher: typeof fetch, url: string | URL, init: RequestInit) {
   const response = await fetcher(url, {
     ...init,
-    redirect: 'error',
+    // The Workers runtime rejects 'error'. Check the status without forwarding credentials on redirects.
+    redirect: 'manual',
     signal: AbortSignal.timeout(timeoutMs),
   });
   if (!response.ok) throw new ProviderResponseError(response.status);
@@ -150,10 +153,13 @@ export async function pullPatreon(
       const attrs = record(member.attributes);
       const entitled = record(record(member.relationships)?.currently_entitled_tiers)?.data;
       if (!attrs || !count(attrs.currently_entitled_amount_cents)
+        || !patreonStatuses.has(attrs.patron_status)
         || (attrs.is_free_trial != null && typeof attrs.is_free_trial !== 'boolean')
         || !Array.isArray(entitled)) {
         throw new Error('Invalid Patreon membership.');
       }
+      const paid = attrs.patron_status === 'active_patron' && attrs.currently_entitled_amount_cents > 0;
+      if (paid && attrs.is_free_trial == null) throw new Error('Missing Patreon trial status.');
       let rank = 0;
       for (const item of entitled) {
         const tier = record(item);
@@ -162,7 +168,7 @@ export async function pullPatreon(
         }
         if (paidTiers.get(tier.id)) rank = Math.max(rank, ranks.get(tier.id) ?? 0);
       }
-      if (attrs.patron_status === 'active_patron' && attrs.currently_entitled_amount_cents > 0 && attrs.is_free_trial !== true) {
+      if (paid && !attrs.is_free_trial) {
         rows.push({ sourceId, rank });
       }
     }

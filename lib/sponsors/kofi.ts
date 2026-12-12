@@ -36,7 +36,7 @@ function tokenMatches(actual: unknown, expected: string) {
 function paymentRank(payload: Record<string, unknown>, membershipTiers: Map<string, number>) {
   if (payload.is_public !== true) return null;
   if (payload.type === 'Subscription' && typeof payload.tier_name === 'string') {
-    return membershipTiers.get(payload.tier_name.trim()) ?? null;
+    return membershipTiers.get(payload.tier_name) ?? null;
   }
   if (payload.type !== 'Donation' || payload.currency !== 'USD'
     || typeof payload.amount !== 'string' || !/^\d+(\.\d{1,2})?$/.test(payload.amount)) return null;
@@ -84,14 +84,31 @@ export async function handleKofi(request: Request, env: SponsorsEnv): Promise<Re
 
   const sourceId = transactionId ? `transaction:${transactionId}` : `message:${messageId}`;
   try {
-    // Either provider ID can deduplicate a retry. Once private, a payment stays ineligible.
-    await db.prepare(`
-      INSERT INTO sponsor_kofi_payments (source_id, transaction_id, message_id, rank) VALUES (?, ?, ?, ?)
-      ON CONFLICT DO UPDATE SET
-        transaction_id = COALESCE(sponsor_kofi_payments.transaction_id, excluded.transaction_id),
-        message_id = COALESCE(sponsor_kofi_payments.message_id, excluded.message_id),
-        rank = CASE WHEN ? THEN NULL ELSE sponsor_kofi_payments.rank END
-    `).bind(sourceId, transactionId, messageId, paymentRank(payload, membershipTiers), payload.is_public ? 0 : 1).run();
+    // If the IDs arrived separately, filling in either row would violate uniqueness.
+    // Suppress both in one transaction without moving either approval to a different source.
+    const split = '(SELECT COUNT(*) FROM sponsor_kofi_payments WHERE transaction_id = ? OR message_id = ?) > 1';
+    await db.batch([
+      db.prepare(`
+        UPDATE sponsor_kofi_payments SET rank = NULL
+        WHERE (transaction_id = ? OR message_id = ?) AND ${split}
+      `).bind(transactionId, messageId, transactionId, messageId),
+      // A later private retry may carry only the conflicting ID, so suppress on the first mismatch.
+      // SQL <> is true only for two non-null IDs, allowing retries to fill in missing IDs.
+      db.prepare(`
+        INSERT INTO sponsor_kofi_payments (source_id, transaction_id, message_id, rank)
+        SELECT ?, ?, ?, ? WHERE NOT (${split})
+        ON CONFLICT DO UPDATE SET
+          transaction_id = COALESCE(sponsor_kofi_payments.transaction_id, excluded.transaction_id),
+          message_id = COALESCE(sponsor_kofi_payments.message_id, excluded.message_id),
+          rank = CASE
+            WHEN ? THEN NULL
+            WHEN sponsor_kofi_payments.transaction_id <> excluded.transaction_id THEN NULL
+            WHEN sponsor_kofi_payments.message_id <> excluded.message_id THEN NULL
+            ELSE sponsor_kofi_payments.rank
+          END
+      `).bind(sourceId, transactionId, messageId, paymentRank(payload, membershipTiers),
+        transactionId, messageId, payload.is_public ? 0 : 1),
+    ]);
   } catch {
     return new Response(null, { status: 503 });
   }

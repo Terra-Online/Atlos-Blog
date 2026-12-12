@@ -34,6 +34,8 @@ The page renders in all six site locales. The existing guide has English, Simpli
 
 ### Cloudflare activation
 
+The checked-in Worker has no `SPONSORS_DB` binding or cron trigger. Without the database the page shows its localized empty state, the scheduled handler makes no provider requests, and `POST /api/sponsors/kofi` returns HTTP 503. With only the database bound, existing approved records can still appear. Removing provider credentials or pausing cron does not revoke an approval.
+
 1. Provision a private D1 database for the roster and add its actual identifier to `wrangler.jsonc`. The binding must be named `SPONSORS_DB`. Set the migration directory to `migrations` and apply the migrations with `pnpm exec wrangler d1 migrations apply SPONSORS_DB --remote` before deployment.
 2. Configure one or both polling providers with the bindings below. Store credentials as Worker secrets and use creator-confirmed IDs for the maps. The site can run without either provider. When ready to poll, add `"triggers": { "crons": ["17 */6 * * *"] }` to Wrangler. This example runs at minute 17 every six hours in UTC. The custom Worker forwards HTTP requests to the generated OpenNext worker and handles the cron trigger with the runtime bindings.
 3. To accept Ko-fi payments, configure the token and tier map, then set the creator webhook to `https://blog.opendfieldmap.org/api/sponsors/kofi`. Run Ko-fi's test payment before accepting live events. Payment delivery and name publication are separate.
@@ -49,6 +51,8 @@ The page renders in all six site locales. The existing guide has English, Simpli
 | `KOFI_MEMBERSHIP_TIERS` | JSON object of exact membership names to rank names, or `{}` for tips only. Unmapped memberships, private payments, and non-USD tips are ineligible. |
 
 Valid rank names from highest to lowest are `priestess`, `fiona`, `laevatain`, `perlica`, and `general`. A map must be present to enable its provider. Use `{}` to explicitly accept only the default eligibility rules. Each polling result replaces the previous snapshot in a single transaction only after all pages validate. An empty complete result clears that provider. On failure, check the scheduled invocation and the private `sponsor_poll_state.synced_at` for that provider. The other provider can still commit its result. The pollers reject inconsistent counts, repeated identities, and pagination over 100 pages. Patreon requests 100 members per page.
+
+Omit all bindings for an unused polling provider. A partial configuration fails that provider before any API request. Patreon also keeps its last successful roster if a member's `patron_status` is missing or unknown, or if an active member with a positive entitlement lacks an explicit `is_free_trial` flag. A null `patron_status` is ineligible.
 
 D1 stores rotated Patreon credentials in `sponsor_patreon_oauth`, scoped to the configured client and campaign. Restrict access to the database and its exports accordingly. To reauthorize a revoked client or recover from a rotation interrupted before persistence, pause polling, update the creator token secrets, remove that client's matching saved OAuth row, and resume polling. The prior roster remains available through reauthorization.
 
@@ -68,6 +72,8 @@ VALUES ('afdian', 'confirmed-afdian-user-id', 'person-example');
 ```
 
 ### Ko-fi export bootstrap
+
+If a webhook's message ID and transaction ID already belong to two different rows, both rows become ineligible. Their approval links stay separate. Check the original private records and consent before resolving the discrepancy. A later public retry cannot restore eligibility.
 
 1. Download payment history privately. Keep the raw files out of Git and use them only to verify the eligible payment, its exact Ko-fi transaction identifier, and the supporter's consent. Skip known private payments, rows with unverified identity, and rows without a stable Ko-fi ID. Connect each historical payment only when there is explicit consent for that provider.
 2. Convert approved rows into a minimal local SQL file of transaction ID, rank, and the linked alias. Use the same configured membership names and USD tip thresholds as live ingestion. The integer ranks used by the migration are `0` (general) through `4` (Priestess). If a webhook row already exists, use its existing `source_id`; this may be `message:<id>` when the first delivery had only a message ID. Never replace an existing private or otherwise ineligible row with the export.
