@@ -256,10 +256,6 @@
   margin-bottom: 2.5rem;
 }
 
-.roster:has(.credit:only-child) {
-  margin-top: -1.75rem;
-}
-
 .callout {
   display: flex;
   align-items: center;
@@ -270,7 +266,7 @@
 }
 
 .callout p {
-  margin-top: .5rem;
+  margin-block: .5rem .25rem;
 }
 
 .platformGrid {
@@ -295,13 +291,47 @@
   background: color-mix(in srgb, var(--accent) 32%, var(--ink));
 }
 
-.articles {
+.links {
+  display: grid;
+  grid-template-columns: minmax(10rem, 24%) 1fr;
+  align-items: baseline;
+  gap: 1.75rem;
+  padding-block: 2rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.projects, .tools, .articles {
   display: flex;
   flex-wrap: wrap;
   gap: .875rem 1.75rem;
-  margin-top: 1.5rem;
+}
+
+.projects li {
+  flex: 1 1 12rem;
+}
+
+.projects a {
+  display: inline-flex;
+  flex-direction: column;
+  gap: .25rem;
+  font-weight: 600;
+  font-size: 1.125rem;
+}
+
+.projects a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: .2em;
+}
+
+.links h3, .tools, .projects span, .articles {
   font-size: .875rem;
+  font-weight: 400;
   color: var(--muted);
+}
+
+.articles {
+  margin-top: .75rem;
 }
 
 .textLink {
@@ -359,8 +389,17 @@
     width: 100%;
   }
 
-  .roster:has(.credit:only-child) {
-    margin: 0 0 1.75rem;
+  .links {
+    grid-template-columns: 1fr;
+    gap: .875rem;
+  }
+
+  .projects li {
+    flex-basis: 8rem;
+  }
+
+  .links h3 {
+    margin-top: .75rem;
   }
 
   .page h1 {
@@ -376,7 +415,7 @@
     width: 3rem;
   }
 
-  .articles {
+  .tools, .projects, .articles {
     gap: .875rem 1.125rem;
   }
 }

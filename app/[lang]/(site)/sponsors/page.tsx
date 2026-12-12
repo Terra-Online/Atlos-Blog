@@ -5,7 +5,7 @@ import { communitySource, sponsorsSource } from '@/lib/source';
 import { getSponsorsEnv } from '@/lib/sponsors/cloudflare';
 import { providers as sponsorPlatforms, type Provider } from '@/lib/sponsors/model';
 import { getPublicSponsors } from '@/lib/sponsors/store';
-import { copy, hallOfFame, platforms } from './content';
+import { communityLinks, copy, hallOfFame, platforms, tools } from './content';
 import styles from './page.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -61,7 +61,7 @@ export default async function SponsorsPage({ params }: Props) {
   };
   const articles = [...articleSlugs].map((slug) => ({
     page: resolveArticle(sponsorsSource, slug.split('/')),
-    label: slug === 'friendlinks' ? text.partners : slug === 'others' ? text.other : undefined,
+    label: slug === 'others' ? text.other : undefined,
   }));
   const guide = resolveArticle(communitySource, ['support-us']);
   const defaultPrefix = `/${i18n.defaultLanguage}`;
@@ -100,46 +100,50 @@ export default async function SponsorsPage({ params }: Props) {
         </section>
       )}
 
-      <section id="supporters" aria-label={text.roster} className={styles.roster}>
-        {roster.length > 0 && (
-          <>
-            <h2>{text.roster} <span className={styles.count}>{roster.length.toLocaleString(locale)}</span></h2>
-            <ul className={styles.avatarWall} role="list">
-              {roster.map(({ alias, avatar, amount, providers }, index) => {
-                const label = amount && new Intl.NumberFormat(locale, {
-                  style: 'currency',
-                  currency: amount.currency,
-                  minimumFractionDigits: Number.isInteger(amount.value) ? 0 : undefined,
-                }).format(amount.value);
-                return (
-                  <li key={index}>
-                    <button
-                      type="button"
-                      popoverTarget={`sponsor-${index}`}
-                      className={styles.supporter}
-                      aria-label={label ? `${alias}, ${label}` : alias}
-                    >
-                      <Avatar alias={alias} avatar={avatar} locale={locale} />
-                      {label && <span className={styles.amount} dir="auto">{label}</span>}
-                    </button>
-                    <div id={`sponsor-${index}`} popover="auto" className={styles.identity}>
-                      <p dir="auto">{alias}</p>
-                      <p className={styles.detail}>{providers.map(platformName).join(' · ')}</p>
-                      {label && <p className={styles.detail}>{label}</p>}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </>
-        )}
-        <p className={styles.credit}>{text.credit}</p>
-      </section>
+      {roster.length > 0 && (
+        <section id="supporters" aria-label={text.roster} className={styles.roster}>
+          <h2>{text.roster} <span className={styles.count}>{roster.length.toLocaleString(locale)}</span></h2>
+          <ul className={styles.avatarWall} role="list">
+            {roster.map(({ alias, avatar, amount, providers }, index) => {
+              const label = amount && new Intl.NumberFormat(locale, {
+                style: 'currency',
+                currency: amount.currency,
+                minimumFractionDigits: Number.isInteger(amount.value) ? 0 : undefined,
+              }).format(amount.value);
+              return (
+                <li key={index}>
+                  <button
+                    type="button"
+                    popoverTarget={`sponsor-${index}`}
+                    className={styles.supporter}
+                    aria-label={label ? `${alias}, ${label}` : alias}
+                  >
+                    <Avatar alias={alias} avatar={avatar} locale={locale} />
+                    {label && <span className={styles.amount} dir="auto">{label}</span>}
+                  </button>
+                  <div id={`sponsor-${index}`} popover="auto" className={styles.identity}>
+                    <p dir="auto">{alias}</p>
+                    <p className={styles.detail}>{providers.map(platformName).join(' · ')}</p>
+                    {label && <p className={styles.detail}>{label}</p>}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <p className={styles.credit}>{text.credit}</p>
+        </section>
+      )}
 
       <section id="sponsor-us" aria-labelledby="sponsor-title" className={styles.callout}>
         <div>
           <h2 id="sponsor-title">{text.sponsor}</h2>
           <p>{text.funding}</p>
+          <nav aria-label={text.articles} className={styles.articles}>
+            {guide && <Link href={canonicalUrl(guide.url)} className={styles.textLink}>{text.guide}</Link>}
+            {articles.map(({ page, label }) => page && (
+              <Link key={page.url} href={canonicalUrl(page.url)} className={styles.textLink}>{label ?? page.data.title}</Link>
+            ))}
+          </nav>
         </div>
         <ul className={styles.platformGrid}>
           {sponsorPlatforms.map((provider) => (
@@ -149,12 +153,22 @@ export default async function SponsorsPage({ params }: Props) {
           ))}
         </ul>
       </section>
-      <nav aria-label={text.articles} className={styles.articles}>
-        {guide && <Link href={canonicalUrl(guide.url)} className={styles.textLink}>{text.guide}</Link>}
-        {articles.map(({ page, label }) => page && (
-          <Link key={page.url} href={canonicalUrl(page.url)} className={styles.textLink}>{label ?? page.data.title}</Link>
-        ))}
-      </nav>
+      <section id="friendlinks" aria-labelledby="links-title" className={styles.links}>
+        <h2 id="links-title">{text.friends}</h2>
+        <ul className={styles.projects}>
+          {communityLinks.map(({ name, href, description }) => (
+            <li key={href}>
+              <a href={href}>{name}<span>{text[description]}</span></a>
+            </li>
+          ))}
+        </ul>
+        <h3>{text.technology}</h3>
+        <ul className={styles.tools}>
+          {tools.map(({ name, href }) => (
+            <li key={href}><a href={href} className={styles.textLink}>{name}</a></li>
+          ))}
+        </ul>
+      </section>
     </main>
   );
 }

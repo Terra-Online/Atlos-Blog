@@ -12,11 +12,11 @@
 
 ## Page structure
 
-The localized `/sponsors` page uses the Fumadocs `HomeLayout`, site typography and theme colors. The opening thank-you includes a decorative contour map. The optional Hall of Fame recognizes hand-curated names with an avatar, link and localized contribution note.
+The localized `/sponsors` page uses the Fumadocs `HomeLayout`, site typography and theme colors. Keep the introduction brief and describe what contributions fund. The optional acknowledgments recognize hand-curated names with an avatar, link and localized contribution note.
 
-The roster count includes only published profiles. When the list is empty, the page keeps the acknowledgment of anonymous supporters and omits the count and grid. Otherwise, each avatar opens a popover with the public alias, platforms and any approved amount. A neutral bubble above the avatar also shows that amount when available. The tier determines ordering and stays private.
+The roster count includes only published profiles. When the list is empty, the page omits the count, grid and listing notice. Otherwise, each avatar opens a popover with the public alias, platforms and any approved amount. A neutral bubble above the avatar also shows that amount when available. The tier determines ordering and stays private.
 
-The sponsorship section links directly to all three platforms. The guide and existing articles follow as secondary links. Old `/community/supporters` links redirect to the localized roster.
+The sponsorship section links directly to all three platforms and the guide. Old `/community/supporters` links redirect to the localized roster. The former `/sponsors/friendlinks` route redirects to `/sponsors#friendlinks` in the same locale. Maintain community links and technical services separately in `app/[lang]/(site)/sponsors/content.ts`. Neither list requires credentials or implies sponsorship.
 
 Reuse the site’s light/dark palette and a single accent. Use responsive grids and list semantics, stable anchor targets, visible focus states, and initials when an avatar is absent. Keep provider prices and the detailed benefits in the existing support guide or provider pages. The existing Afdian Perlica figure differs between English (¥30) and Simplified Chinese (¥39), so use creator-confirmed plan IDs for mapping instead of copying a threshold from one translation.
 
@@ -35,6 +35,14 @@ Use [OpenNext’s custom Worker entry point](https://opennext.js.org/cloudflare/
 ## Operating the roster
 
 The page renders in all six site locales. The existing guide has English, Simplified Chinese, Traditional Chinese and Japanese editions. The CTA links directly to the English guide for Korean and Russian, where a translated guide is unavailable. The sponsor articles also link directly to their available source language. Keep editorial honorees in `app/[lang]/(site)/sponsors/content.ts`. Each entry has a public name and can include a trusted avatar URL, link, and notes keyed by locale. The English note is the fallback. The Hall of Fame stays hidden while the array is empty.
+
+### Creator credentials
+
+Static links, the support guide and hand-curated acknowledgments need no credentials. Configure only the providers used for roster ingestion. Keep tokens and client secrets in Worker secrets or an untracked local development environment. Avoid including them in issues, chat or screenshots.
+
+- [Afdian developer dashboard](https://afdian.com/dashboard/dev). Copy the creator `user_id` and generate an API token. The [sponsor query](https://guide.afdian.com/creator/developer) returns the current plan ID when available. An Afdian webhook is unnecessary.
+- [Patreon Clients & API Keys](https://www.patreon.com/portal/registration/register-clients). Use a v2 client owned by the creator. Record its client ID, client secret and creator refresh token. Use the [campaigns endpoint](https://docs.patreon.com/#get-api-oauth2-v2-campaigns) to identify the campaign and its tiers. The member sync needs `campaigns.members` and does not request email or address fields.
+- [Ko-fi Webhooks](https://ko-fi.com/manage/webhooks). Copy the verification token. Configure the callback only after the endpoint and storage are ready. Use [Ko-fi's test delivery](https://help.ko-fi.com/hc/en-us/articles/360004162298-Does-Ko-fi-have-an-API-or-webhook) before accepting live notifications.
 
 ### Cloudflare activation
 

@@ -33,9 +33,11 @@ export function middleware(request: NextRequest) {
   );
 
   const localePrefix = prefixedLocale ? `/${prefixedLocale}` : '';
-  if (pathname === `${localePrefix}/community/supporters`) {
+  const friendlinks = pathname === `${localePrefix}/sponsors/friendlinks`;
+  if (friendlinks || pathname === `${localePrefix}/community/supporters`) {
     const url = request.nextUrl.clone();
     url.pathname = prefixedLocale && prefixedLocale !== defaultLocale ? `${localePrefix}/sponsors` : '/sponsors';
+    if (friendlinks) url.hash = 'friendlinks';
     return NextResponse.redirect(url, 308);
   }
 
