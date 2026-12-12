@@ -1,8 +1,13 @@
 packages:
   - .
 
-onlyBuiltDependencies:
-  - '@parcel/watcher'
-  - esbuild
-  - sharp
-  - workerd
+allowBuilds:
+  '@parcel/watcher': true
+  esbuild: true
+  sharp: true
+  workerd: true
+
+# Exact releases verified against npm signatures and the lockfile on 2026-12-12.
+minimumReleaseAgeExclude:
+  - '@opennextjs/cloudflare@1.21.0'
+  - fumadocs-mdx@16.1.2

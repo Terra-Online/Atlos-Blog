@@ -11,6 +11,8 @@ description: Open Endfield Map 的 Cookie、本機儲存及進度同步說明。
 
 ## Cookie 及本機儲存的用途
 
+在網誌手動切換語言後，瀏覽器會以 `oem_blog_locale` Cookie 儲存語言代碼，最長一年。連結指定的語言優先。未儲存偏好時，網誌會參考瀏覽器的語言設定。
+
 本項目按用途使用以下瀏覽器儲存機制：
 
 1. **登入 `Cookie`**：帳戶系統使用安全 Cookie 維持登入工作階段。OAuth 登入過程中，相關身份服務供應商亦可能設定必要 Cookie。

@@ -11,6 +11,8 @@ description: Open Endfield Map 的 Cookie、本地存储与进度同步说明。
 
 ## Cookie 与本地存储的用途
 
+在博客手动切换语言后，浏览器会用 `oem_blog_locale` Cookie 保存语言代码，最长一年。链接指定的语言优先。没有保存偏好时，博客会参考浏览器的语言设置。
+
 本项目按用途使用以下浏览器存储机制：
 
 1. **登录 `Cookie`**：账户系统使用安全 Cookie 维持登录会话。OAuth 登录过程中也可能由相应身份提供商设置必要 Cookie。

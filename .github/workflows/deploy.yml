@@ -23,17 +23,15 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0   # needed for git-blame author extraction
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 10.17.1
+        uses: pnpm/action-setup@v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: '22.24.0'
           cache: pnpm
@@ -42,7 +40,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.12'
 
@@ -58,6 +56,9 @@ jobs:
         run: |
           node -e "if (!process.env.BLOG_R2_CONFIG) throw new Error('Missing BLOG_R2_CONFIG secret'); require('node:fs').writeFileSync('config.json', process.env.BLOG_R2_CONFIG, { mode: 0o600 });"
           pnpm run fetch:ud-fonts
+
+      - name: Check language routing and sponsor sync
+        run: pnpm test
 
       - name: Build (Next.js → OpenNext → Cloudflare Worker)
         run: pnpm exec opennextjs-cloudflare build

@@ -1,4 +1,4 @@
-import { i18n, sectionLabels } from '@/lib/i18n';
+import { sectionLabels } from '@/lib/i18n';
 import { siteSections } from '@/lib/source';
 import type { BaseLayoutProps, LinkItemType } from 'fumadocs-ui/layouts/shared';
 import { SiteBrand } from './site-brand';
@@ -60,8 +60,6 @@ export const socialLinkItems: LinkItemType[] = [
  * Accepts the current locale to produce correctly-prefixed URLs.
  */
 export function siteBaseOptions(lang: string): BaseLayoutProps {
-  const withLocale = (path: string) =>
-    lang === i18n.defaultLanguage ? path : `/${lang}${path}`;
   const sectionText = (section: keyof typeof sectionLabels) =>
     sectionLabels[section][lang as keyof (typeof sectionLabels)[typeof section]] ??
     sectionLabels[section].en;
@@ -69,12 +67,12 @@ export function siteBaseOptions(lang: string): BaseLayoutProps {
   return {
     nav: {
       title: <SiteBrand />,
-      url: '/',
+      url: `/${lang}`,
     },
     links: [
       ...siteSections.map((section) => ({
         text: sectionText(section.key),
-        url: withLocale(section.href),
+        url: `/${lang}${section.href}`,
         active: 'nested-url' as const,
       })),
       // Vertical divider between i18n toggle and social icons (right side)

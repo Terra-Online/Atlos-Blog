@@ -79,7 +79,7 @@ export default async function CommunityIndexPage({
         title: data.title,
         description: data.description,
         lastModified: resolveContentLastModified(
-          `content/community/${page.file.path}`,
+          data.info.fullPath,
           data.lastModified,
         ) as string | Date | undefined,
         url: page.url,

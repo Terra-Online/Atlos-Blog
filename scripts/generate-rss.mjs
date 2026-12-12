@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { Feed } from 'feed';
+import languages from '../lib/languages.json' with { type: 'json' };
 import rehypeStringify from 'rehype-stringify';
 import remarkGfm from 'remark-gfm';
 import remarkMdx from 'remark-mdx';
@@ -17,7 +18,7 @@ const FEED_URL = `${SITE_URL}/rss.xml`;
 const CONTENT_ROOT = path.join(process.cwd(), 'content/blogs');
 const OUTPUT_PATH = path.join(process.cwd(), 'public/rss.xml');
 const SNAPSHOT_PATH = path.join(process.cwd(), 'git-authors-snapshot.json');
-const LANGUAGES = ['en', 'zh-cn', 'zh-hk', 'ja', 'ko', 'ru'];
+const LANGUAGES = Object.keys(languages);
 const DEFAULT_LANGUAGE = 'en';
 const AUTHOR = {
   name: 'Jacy Chan',

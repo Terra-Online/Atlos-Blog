@@ -6,7 +6,6 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const contentRoot = path.resolve(process.cwd(), 'content');
-const sponsorCopy = path.resolve(process.cwd(), 'app/[lang]/(site)/sponsors/content.ts');
 const sourceDir = path.resolve(process.cwd(), process.env.UD_FONT_SOURCE_DIR || 'public/fonts/UD');
 const outputDir = path.resolve(process.cwd(), process.env.UD_FONT_SUBSET_DIR || 'public/fonts/UD_subset');
 const pyftsubset = process.env.PYFTSUBSET_BIN || 'pyftsubset';
@@ -22,18 +21,18 @@ const commonText = [
   '，。？！、；：「」『』（）【】《》〈〉—…·～',
 ].join('');
 
-function collectMarkdownFiles(dir) {
+function collectTextFiles(dir) {
   const files = [];
 
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const fullPath = path.join(dir, entry.name);
 
     if (entry.isDirectory()) {
-      files.push(...collectMarkdownFiles(fullPath));
+      files.push(...collectTextFiles(fullPath));
       continue;
     }
 
-    if (entry.isFile() && /\.(md|mdx)$/.test(entry.name)) {
+    if (entry.isFile() && /\.(md|mdx|tsx?)$/.test(entry.name)) {
       files.push(fullPath);
     }
   }
@@ -78,9 +77,9 @@ if (!fs.existsSync(sourceDir)) {
 fs.mkdirSync(outputDir, { recursive: true });
 
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'oem-ud-subset-'));
-const contentFiles = collectMarkdownFiles(contentRoot);
+const contentFiles = [...collectTextFiles(contentRoot), ...collectTextFiles('app'), 'lib/i18n.ts', 'lib/languages.json'];
 const contentText = uniqueText(
-  `${commonText}\n${fs.readFileSync(sponsorCopy, 'utf8')}\n${contentFiles
+  `${commonText}\n${contentFiles
     .sort((a, b) => a.localeCompare(b))
     .map((file) => fs.readFileSync(file, 'utf8'))
     .join('\n')}`,

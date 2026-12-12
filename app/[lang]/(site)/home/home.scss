@@ -1,3 +1,4 @@
+@use 'sass:math';
 @import url('https://fonts.googleapis.com/css2?family=Odor+Mean+Chey&display=swap');
 
 .home-page {
@@ -43,7 +44,27 @@
 .hero-banner__progressive-blur {
   position: absolute;
   inset: 0;
+  width: 65%;
+  isolation: isolate;
   pointer-events: none;
+
+  // Overlap adjacent bands so the existing 135px → 0.5px blur stays continuous.
+  > span {
+    position: absolute;
+    inset: 0;
+  }
+
+  @for $i from 0 through 11 {
+    $step: math.div(100%, 12);
+    $radius: .5px * math.pow(270, math.div(11 - $i, 11));
+    > span:nth-child(#{$i + 1}) {
+      backdrop-filter: blur($radius);
+      -webkit-backdrop-filter: blur($radius);
+      mask-image: linear-gradient(to right,
+        transparent ($i - 2) * $step, black ($i - 1) * $step,
+        black $i * $step, transparent ($i + 1) * $step);
+    }
+  }
 }
 
 .hero-banner__scrim {
@@ -170,14 +191,6 @@
   white-space: nowrap;
 }
 
-.home-info {
-  font-family:
-    'Geist',
-    ui-sans-serif,
-    system-ui,
-    sans-serif;
-}
-
 .home-info__text {
   margin: 0;
   font-size: clamp(1.125rem, 2.2vw, 1.96875rem);
@@ -197,21 +210,6 @@
 
 .home-info__text strong {
   font-weight: 700;
-}
-
-.home-info__aesthetics {
-  font-weight: 600;
-  color: #A52F2F;
-}
-
-.home-info__performance {
-  font-weight: 600;
-  color: #D96248;
-}
-
-.home-info__functionality {
-  font-weight: 600;
-  color: #FF8B38;
 }
 
 @media (max-width: 40rem) {

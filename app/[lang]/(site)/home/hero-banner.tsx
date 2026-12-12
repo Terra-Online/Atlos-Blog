@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useRef, useCallback, useState } from "react";
-import { LinearBlur } from "progressive-blur";
 import { PillButton } from "./pill-button";
 
 const IMAGES = [
@@ -118,7 +117,7 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const easeInCubic = (t: number) => t * t * t;
 
 // ── Text colors follow the active slide ────────────────────────────────────
-function TextLines({ slideIndex }: { slideIndex: number }) {
+function TextLines({ slideIndex, title, subtitle }: { slideIndex: number; title: string; subtitle: string }) {
   const style = SLIDE_TEXT_STYLES[slideIndex % SLIDE_TEXT_STYLES.length];
   const colorTransition = `color ${TEXT_COLOR_TRANSITION_MS}ms ease`;
 
@@ -133,7 +132,7 @@ function TextLines({ slideIndex }: { slideIndex: number }) {
           fontFamily: SF_DISPLAY_FAMILY,
         }}
       >
-        Try Open Endfield Map
+        {title}
       </h1>
       <p
         className="hero-banner__subtitle"
@@ -144,14 +143,16 @@ function TextLines({ slideIndex }: { slideIndex: number }) {
           fontFamily: SF_DISPLAY_FAMILY,
         }}
       >
-        Omnipresent, Efficient, Meticulous.
+        {subtitle}
       </p>
     </>
   );
 }
 
 // ── Component ──────────────────────────────────────────────────────────────
-export function HeroBanner() {
+export function HeroBanner({ title, subtitle, open, github }: {
+  title: string; subtitle: string; open: string; github: string;
+}) {
   const [effectsEnabled, setEffectsEnabled] = useState(false);
   /** Outer clipping frame for pointer coordinates. */
   const outerRef = useRef<HTMLDivElement>(null);
@@ -405,21 +406,16 @@ export function HeroBanner() {
 
       {/* Touch and reduced-motion views use a static scrim instead of GPU-heavy blur layers. */}
       {effectsEnabled ? (
-        <LinearBlur
-          className="hero-banner__progressive-blur"
-          side="left"
-          strength={135}
-          steps={12}
-          falloffPercentage={100}
-          style={{ width: "65%" }}
-        />
+        <div className="hero-banner__progressive-blur" aria-hidden>
+          {Array.from({ length: 12 }, (_, step) => <span key={step} />)}
+        </div>
       ) : <div className="hero-banner__scrim" />}
       <div className="hero-banner__text">
-        <TextLines slideIndex={slideTextIdx} />
+        <TextLines slideIndex={slideTextIdx} title={title} subtitle={subtitle} />
           <div className="hero-banner__cta">
             <PillButton
               href="https://opendfieldmap.org/"
-              label="Getting Started"
+              label={open}
               iconMask="/ui/forward.svg"
               iconOffsetX={-1.5}
               iconOffsetY={0}
@@ -430,7 +426,7 @@ export function HeroBanner() {
             />
             <PillButton
               href="https://github.com/Terra-Online/Atlos"
-              label="View on GitHub"
+              label={github}
               iconMask="/ui/gh.svg"
               iconOffsetX={-1.5}
               iconOffsetY={0}

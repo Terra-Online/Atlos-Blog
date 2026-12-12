@@ -1,5 +1,14 @@
 # Open Endfield Map Blog
 
+## Site architecture
+
+- The six locales in `lib/languages.json` are shared by the site, announcement generator and RSS build. Locale-prefixed links always win. For other page links, middleware uses a manual choice, then the browser's weighted language preferences, then English. The choice is a first-party preference cookie set only from the language picker. The redirect is private and must not be cached by the CDN. APIs, RSS and static assets bypass language selection.
+- `lib/source.ts` defines Fumadocs MDX collections using the v16 macro. Fumadocs handles filenames, page trees and localized URLs. Search and indexes list actual translations. The shared article route also generates missing-language URLs so readers can open the original without a 404. The document sidebar, blog date and author attribution remain section-specific.
+- Static content and author history are compiled before deployment. Only the build follows old Git paths. RSS and announcement clients retain their own payloads, stable identifiers and cache contracts. The announcement generator orders and caps each list before hashing it.
+- Only the sponsor roster requires a live database. Keep private identity links, payments and OAuth tokens out of MDX, search, RSS, public assets and build inputs. See [sponsor operations](docs/sponsors.md) for the private D1 binding, scheduled sync and webhook.
+
+Use the pinned pnpm version and run `pnpm test` for language and sponsor contracts. For a production-equivalent local check use `pnpm preview`. If starting Wrangler directly after the OpenNext build, run `pnpm exec opennextjs-cloudflare populateCache local` first so the read-only static cache is populated.
+
 ## Static assets and fonts
 
 Images and runtime fonts are published with the site through Cloudflare Workers

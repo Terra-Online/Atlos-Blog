@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { i18n, sectionLabels } from '@/lib/i18n';
-import { communitySource, sponsorsSource } from '@/lib/source';
+import { sectionLabels } from '@/lib/i18n';
+import { communitySource, resolveArticle, sponsorsSource } from '@/lib/source';
 import { getSponsorsEnv } from '@/lib/sponsors/cloudflare';
 import { providers as sponsorPlatforms, type Provider } from '@/lib/sponsors/model';
 import { getPublicSponsors } from '@/lib/sponsors/store';
@@ -52,20 +52,8 @@ export default async function SponsorsPage({ params }: Props) {
   const locale = lang as Locale;
   const text = copy[locale] ?? copy.en;
   const roster = await readRoster();
-  const articleSlugs = new Set(
-    [...sponsorsSource.getPages(), ...sponsorsSource.getPages(lang)].map((article) => article.slugs.join('/')),
-  );
-  const resolveArticle = (source: typeof sponsorsSource, slugs: string[]) => {
-    const page = source.getPage(slugs, lang);
-    return page?.missingTranslation ? source.getPage(slugs, page.sourceLocale) : page;
-  };
-  const articles = [...articleSlugs].map((slug) => ({
-    page: resolveArticle(sponsorsSource, slug.split('/')),
-    label: slug === 'others' ? text.other : undefined,
-  }));
-  const guide = resolveArticle(communitySource, ['support-us']);
-  const defaultPrefix = `/${i18n.defaultLanguage}`;
-  const canonicalUrl = (url: string) => url.startsWith(`${defaultPrefix}/`) ? url.slice(defaultPrefix.length) : url;
+  const guide = resolveArticle(communitySource, ['support-us'], lang);
+  const details = resolveArticle(sponsorsSource, ['others'], lang);
   const platformName = (provider: Provider) => provider === 'afdian'
     ? text.afdian
     : platforms[provider].name;
@@ -139,10 +127,8 @@ export default async function SponsorsPage({ params }: Props) {
           <h2 id="sponsor-title">{text.sponsor}</h2>
           <p>{text.funding}</p>
           <nav aria-label={text.articles} className={styles.articles}>
-            {guide && <Link href={canonicalUrl(guide.url)} className={styles.textLink}>{text.guide}</Link>}
-            {articles.map(({ page, label }) => page && (
-              <Link key={page.url} href={canonicalUrl(page.url)} className={styles.textLink}>{label ?? page.data.title}</Link>
-            ))}
+            {guide && <Link href={guide.url} className={styles.textLink}>{text.guide}</Link>}
+            {details && <Link href={details.url} className={styles.textLink}>{text.other}</Link>}
           </nav>
         </div>
         <ul className={styles.platformGrid}>

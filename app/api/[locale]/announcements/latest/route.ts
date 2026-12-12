@@ -1,68 +1,18 @@
-import { NextResponse } from 'next/server';
 import { i18n } from '@/lib/i18n';
-import { ANNOUNCEMENTS_CACHE_CONTROL } from '../cache';
-import metaData from '../meta.json';
+import { announcementResponse } from '../cache';
+import meta from '../meta.json';
 
 export const dynamicParams = false;
-
-type LocaleMeta = {
-  latestId: string | null;
-};
-
-type AnnouncementMeta = {
-  version: string;
-  locales: Record<string, LocaleMeta>;
-};
-
-function isLocaleSupported(locale: string): boolean {
-  return i18n.languages.includes(locale);
-}
 
 export function generateStaticParams() {
   return i18n.languages.map((locale) => ({ locale }));
 }
 
-export async function GET(
-  _request: Request,
-  context: { params: Promise<{ locale: string }> },
-) {
-  try {
-    const { locale } = await context.params;
-
-    if (!isLocaleSupported(locale)) {
-      return NextResponse.json(
-        {
-          error: 'Unsupported locale',
-          supportedLocales: i18n.languages,
-        },
-        { status: 400 },
-      );
-    }
-
-    const latestId = ((metaData as AnnouncementMeta).locales?.[locale]?.latestId ?? null);
-    const version = (metaData as AnnouncementMeta).version ?? '';
-
-    return NextResponse.json(
-      {
-        locale,
-        latestId,
-        version,
-      },
-      {
-        headers: {
-          'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Methods': 'GET',
-          'Cache-Control': ANNOUNCEMENTS_CACHE_CONTROL,
-        },
-      },
-    );
-  } catch (error) {
-    console.error('Error reading announcement metadata:', error);
-    return NextResponse.json(
-      {
-        error: 'Failed to load announcement metadata',
-      },
-      { status: 500 },
-    );
-  }
+export async function GET(_request: Request, context: { params: Promise<{ locale: string }> }) {
+  const { locale } = await context.params;
+  return announcementResponse(locale, {
+    locale,
+    latestId: meta.locales[locale as keyof typeof meta.locales]?.latestId ?? null,
+    version: meta.version,
+  });
 }

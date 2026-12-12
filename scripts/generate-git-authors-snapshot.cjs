@@ -150,18 +150,11 @@ function buildSnapshot() {
       });
     }
 
-    const keys = legacyPaths(filePath);
-    const entry = {
+    snapshot[filePath] = {
       authors,
       lastModified: lastModified || undefined,
       createdAt: createdAt || undefined,
     };
-
-    for (const key of keys) {
-      if (!snapshot[key]) {
-        snapshot[key] = entry;
-      }
-    }
   }
 
   return snapshot;

@@ -1,5 +1,5 @@
 import { blogSource } from '@/lib/source';
-import { format } from 'date-fns';
+import { postDate } from '@/lib/i18n';
 import Image from 'next/image';
 import Link from 'next/link';
 import './blogs.scss';
@@ -9,22 +9,20 @@ import './blogs.scss';
 type BlogCard = {
   title: string;
   description?: string;
-  date?: string | Date;
+  date: ReturnType<typeof postDate>;
   url: string;
   section: string;
   card: 'small' | 'large';
   cover?: string;
 };
 
-function formatPostDate(date?: string | Date) {
-  if (!date) return null;
-  const parsed = new Date(date);
-  if (Number.isNaN(parsed.getTime())) return null;
-
-  return format(parsed, 'EEE, d MMM yyyy');
-}
-
-function sectionTitle(section: string) {
+function sectionTitle(section: string, lang: string) {
+  const labels: Record<string, Record<string, string>> = {
+    announcements: { 'zh-cn': '公告', 'zh-hk': '公告', ja: 'お知らせ', ko: '공지사항', ru: 'Объявления' },
+    'best-practice': { 'zh-cn': '使用指南', 'zh-hk': '使用指南', ja: 'ガイド', ko: '가이드', ru: 'Руководства' },
+    development: { 'zh-cn': '开发记录', 'zh-hk': '開發記錄', ja: '開発記録', ko: '개발 일지', ru: 'Дневник разработки' },
+  };
+  if (labels[section]?.[lang]) return labels[section][lang];
   return section
     .split(/[-_\s]+/)
     .filter(Boolean)
@@ -46,18 +44,14 @@ function getCards(lang: string): BlogCard[] {
       return {
         title: data.title,
         description: data.description,
-        date: data.date,
+        date: postDate(data.date, lang),
         url: page.url,
         section: data.section ?? page.slugs[0] ?? 'posts',
         card: data.card === 'large' ? 'large' : 'small',
         cover: data.cover,
       };
     })
-    .sort((a, b) => {
-      const aTime = a.date ? new Date(a.date).getTime() : 0;
-      const bTime = b.date ? new Date(b.date).getTime() : 0;
-      return bTime - aTime;
-    });
+    .sort((a, b) => (b.date?.iso ?? '').localeCompare(a.date?.iso ?? ''));
 }
 
 function SmallBlogCard({ card }: { card: BlogCard }) {
@@ -65,18 +59,12 @@ function SmallBlogCard({ card }: { card: BlogCard }) {
     <Link href={card.url} className="blog-card blog-card-small">
       <h3>{card.title}</h3>
       {card.description ? <p>{card.description}</p> : null}
-      {formatPostDate(card.date) ? (
-        <time dateTime={new Date(card.date as string | Date).toISOString()}>
-          {formatPostDate(card.date)}
-        </time>
-      ) : null}
+      {card.date && <time dateTime={card.date.iso}>{card.date.label}</time>}
     </Link>
   );
 }
 
 function LargeBlogCard({ card }: { card: BlogCard }) {
-  const date = formatPostDate(card.date);
-
   return (
     <Link href={card.url} className="blog-card blog-card-large">
       {card.cover ? (
@@ -93,11 +81,7 @@ function LargeBlogCard({ card }: { card: BlogCard }) {
       <div className="blog-card-large-overlay" />
       <div className="blog-card-large-content">
         <h3>{card.title}</h3>
-        {date ? (
-          <time dateTime={new Date(card.date as string | Date).toISOString()}>
-            {date}
-          </time>
-        ) : null}
+        {card.date && <time dateTime={card.date.iso}>{card.date.label}</time>}
       </div>
     </Link>
   );
@@ -119,7 +103,7 @@ export default async function BlogIndexPage({
 
         return (
           <section key={section} className="blog-section">
-            <h2>{sectionTitle(section)}</h2>
+            <h2>{sectionTitle(section, lang)}</h2>
             <div className="blog-grid">
               {sectionCards.map((card) =>
                 card.card === 'large' ? (

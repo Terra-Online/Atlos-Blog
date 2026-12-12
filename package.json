@@ -2,8 +2,9 @@
   "name": "open-endfield-map-blog",
   "version": "0.1.0",
   "private": true,
-  "packageManager": "pnpm@10.17.1",
+  "packageManager": "pnpm@12.29.0",
   "scripts": {
+    "test": "tsc --ignoreConfig tests/*.test.ts cloudflare-env.d.ts lib/sponsors/open-next-worker.d.ts --module commonjs --target es2022 --types node --resolveJsonModule --esModuleInterop --strict --skipLibCheck --outDir .wrangler/tests && node --test .wrangler/tests/tests/*.test.js",
     "generate:announcements": "node scripts/generate-announcements-json.cjs",
     "generate:git-authors": "node scripts/generate-git-authors-snapshot.cjs",
     "generate:rss": "node scripts/generate-rss.mjs",
@@ -12,7 +13,6 @@
     "dev:turbo": "pnpm run generate:git-authors && next dev --turbopack",
     "dev:cloudflare": "pnpm run generate:git-authors && NEXTJS_ENV=cloudflare-dev next dev --webpack",
     "start": "next start",
-    "postinstall": "fumadocs-mdx",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && pnpm run deploy:built",
     "deploy:built": "NODE_OPTIONS=--dns-result-order=ipv4first opennextjs-cloudflare deploy && pnpm run purge:announcements-cache",
@@ -24,14 +24,11 @@
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {
-    "date-fns": "^4.4.0",
-    "feed": "^5.2.0",
-    "fumadocs-core": "^16.19.0",
-    "fumadocs-mdx": "^15.6.0",
-    "fumadocs-ui": "^16.19.0",
-    "lucide-react": "^1.72.0",
-    "next": "^16.4.6",
-    "progressive-blur": "^1.0.0",
+    "feed": "^6.0.0",
+    "fumadocs-core": "^16.20.4",
+    "fumadocs-mdx": "^16.1.2",
+    "fumadocs-ui": "^16.20.4",
+    "next": "^16.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "rehype-stringify": "^10.0.1",
@@ -43,12 +40,13 @@
     "unist-util-visit": "^5.2.0"
   },
   "devDependencies": {
-    "@opennextjs/cloudflare": "^1.20.16",
-    "@types/node": "^22.20.5",
-    "@types/react": "^19.3.0",
+    "@opennextjs/cloudflare": "^1.21.0",
+    "@types/mdx": "^2.0.14",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "sass": "^1.108.2",
-    "typescript": "^5.6.0",
-    "wrangler": "^4.160.1"
+    "sass": "^1.109.0",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.173.1"
   }
 }

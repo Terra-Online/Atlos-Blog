@@ -11,6 +11,8 @@ Welcome to **Open Endfield Map** ("we," "the project," "OEM," or "us"). This pol
 
 ## Uses of cookies and browser storage
 
+On the blog, selecting a language saves the language code in the `oem_blog_locale` cookie for up to one year. Links with an explicit language take precedence. Without a saved choice, the blog uses your browser’s language preferences.
+
 The project uses the following browser storage mechanisms by purpose:
 
 1. **Sign-in `Cookie`**: The account system uses secure cookies to maintain signed-in sessions. Relevant identity providers may also set necessary cookies during OAuth sign-in.
