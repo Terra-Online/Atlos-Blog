@@ -95,9 +95,17 @@
         animation-range: entry 0% entry 85%;
       }
 
-      // The final links can stop near the viewport edge at the end of the page.
-      .home-sdk .home-links { animation: none; }
-      .home-sdk p { animation-range-end: cover min(28%, 12rem); }
+      .home-social {
+        view-timeline-name: --social;
+        @for $i from 1 through 8 {
+          a:nth-child(#{$i}) {
+            animation: home-rise linear both;
+            animation-timeline: --social;
+            animation-range: entry #{12% + ($i - 1) * 4%} entry #{55% + ($i - 1) * 4%};
+            &:focus-visible { animation: none; }
+          }
+        }
+      }
 
       @media (min-width: 60.01rem) {
         .voices {

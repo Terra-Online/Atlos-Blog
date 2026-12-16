@@ -1,12 +1,23 @@
 import Link from 'next/link';
+import { socialLinkItems } from '@/app/components/shared';
 import { localizePath, postDate } from '@/lib/i18n';
 import { blogSource } from '@/lib/source';
 import { MapShowcase } from './map-showcase';
 import './highlights.scss';
 import './motion.scss';
 
+const channels = [
+  ...socialLinkItems,
+  { label: 'Twitter', url: 'https://x.com/OpenEndfieldMap', icon: <img src="/social/x.svg" alt="" /> },
+  { label: 'Bilibili', url: 'https://space.bilibili.com/9667080', icon: <img src="/social/bilibili.svg" alt="" /> },
+  { label: 'QQ', url: 'https://qm.qq.com/q/JHOUzDFnus', icon: <img src="/social/qqicon.svg" alt="" /> },
+  { label: 'Skland', url: 'https://www.skland.com/profile?id=2730585909766', icon: <img className="two-tone" src="/social/sklandicon.svg" alt="" /> },
+  { label: 'SKPORT', url: 'https://www.skport.com/profile?id=3182563593139&cate=2', icon: <img className="two-tone" src="/social/skporticon.svg" alt="" /> },
+];
+
 const labels = {
   en: {
+    social: 'Find us online',
     title: 'Explore Talos-II',
     satellite: ['Satellite map', 'Follow the rivers of Talos-II, by day or by night.'],
     layer: ['3D layers', 'Peel back the terrain to find the entrance below.'],
@@ -21,6 +32,7 @@ const labels = {
     demo: 'Try the SDK', docs: 'API reference',
   },
   'zh-cn': {
+    social: '在这里找到我们',
     title: '探索塔卫二',
     satellite: ['卫星地图', '沿着河流看遍塔卫二，从白昼到夜晚。'],
     layer: ['三维分层', '逐层展开地形，找出脚下的隐蔽入口。'],
@@ -35,6 +47,7 @@ const labels = {
     demo: '试用 SDK', docs: 'API 文档',
   },
   'zh-hk': {
+    social: '在這裡找到我們',
     title: '探索塔衛二',
     satellite: ['衛星地圖', '沿河看遍塔衛二，從白晝到夜晚。'],
     layer: ['立體分層', '逐層展開地形，找出腳下的隱蔽入口。'],
@@ -49,6 +62,7 @@ const labels = {
     demo: '試用 SDK', docs: 'API 文件',
   },
   ja: {
+    social: '公式アカウントとコミュニティ',
     title: 'タロⅡを探索',
     satellite: ['衛星地図', '昼も夜も、川をたどってタロⅡを一望。'],
     layer: ['3Dレイヤー', '地形を一層ずつめくって、地下への入口を探そう。'],
@@ -63,6 +77,7 @@ const labels = {
     demo: 'SDKを試す', docs: 'APIリファレンス',
   },
   ko: {
+    social: '공식 채널과 커뮤니티',
     title: '탈로스Ⅱ 탐험',
     satellite: ['위성 지도', '강을 따라 탈로스Ⅱ의 낮과 밤을 만나보세요.'],
     layer: ['3D 레이어', '지형을 한 층씩 살펴보고 지하 입구를 찾아보세요.'],
@@ -77,6 +92,7 @@ const labels = {
     demo: 'SDK 체험', docs: 'API 문서',
   },
   ru: {
+    social: 'Где нас найти',
     title: 'Исследуйте Талос-II',
     satellite: ['Спутниковая карта', 'Проследите путь рек Талоса-II днём и ночью.'],
     layer: ['Слои 3D', 'Снимайте слои карты, чтобы найти вход под землю.'],
@@ -197,6 +213,7 @@ export function Highlights({ lang }: { lang: keyof typeof labels }) {
               <div>
                 <time dateTime={date?.iso}>{date?.label}</time>
                 <h3>{page.data.title}</h3>
+                {page.data.description && <p>{page.data.description}</p>}
               </div>
             </Link>
           );
@@ -216,6 +233,22 @@ export function Highlights({ lang }: { lang: keyof typeof labels }) {
           </div>
         </div>
         <img src="/home/sdk.webp" width="3024" height="1896" alt="" loading="lazy" />
+      </section>
+      <section className="home-social" aria-labelledby="social-heading">
+        <div className="social-night" aria-hidden>
+          {[9, 10].flatMap(y => [3, 4, 5, 6, 7, 8].map(x => (
+            <img key={`${x}_${y}`} src={`/home/night/${x}_${y}.webp`} width="500" height="500" loading="lazy" alt="" />
+          )))}
+        </div>
+        <h2 id="social-heading">{copy.social}</h2>
+        <nav aria-labelledby="social-heading">
+          {channels.map(({ label, url, icon }) => (
+            <a key={url} href={url} aria-label={label === 'Twitter' ? 'X (Twitter)' : undefined} target="_blank" rel="noopener noreferrer">
+              <span aria-hidden>{icon}</span>
+              {label === 'Skland' && lang === 'zh-cn' ? '森空岛' : label}
+            </a>
+          ))}
+        </nav>
       </section>
     </>
   );

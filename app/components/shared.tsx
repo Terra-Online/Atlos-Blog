@@ -28,7 +28,7 @@ function BlueskyIcon() {
 }
 
 /** Social icon links — locale-independent */
-export const socialLinkItems: LinkItemType[] = [
+export const socialLinkItems = [
   {
     type: 'icon',
     url: 'https://github.com/Terra-Online/Atlos',
@@ -53,7 +53,7 @@ export const socialLinkItems: LinkItemType[] = [
     icon: <BlueskyIcon />,
     external: true,
   },
-];
+] satisfies LinkItemType[];
 
 /**
  * Base layout options for the site (HomeLayout).
