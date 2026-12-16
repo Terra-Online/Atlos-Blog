@@ -113,9 +113,6 @@ export function HeroBanner({ title, subtitle, open, github }: {
               href="https://opendfieldmap.org/"
               label={open}
               iconMask="/ui/forward.svg"
-              iconOffsetX={-1.5}
-              iconOffsetY={0}
-              iconScale={1.3}
               backgroundColor="#FFC428"
               backgroundColorHovered="#FFAD28"
               color="#333"
@@ -124,13 +121,9 @@ export function HeroBanner({ title, subtitle, open, github }: {
               href="https://github.com/Terra-Online/Atlos"
               label={github}
               iconMask="/ui/gh.svg"
-              iconOffsetX={-1.5}
-              iconOffsetY={0}
-              iconScale={1.25}
               backgroundColor="#222"
               mixBlendMode="luminosity"
               color="#F2F2EB"
-              textureInvert="1"
             />
         </div>
       </div>

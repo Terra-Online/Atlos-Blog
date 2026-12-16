@@ -184,6 +184,9 @@
   a {
     display: block;
     background: black;
+    &[data-platform="Bilibili"], &[data-platform="森空岛"] { background: white; }
+    &[data-platform="SKPORT"] { background: #1e1f1f; }
+    &[data-platform="Reddit"] { background: #130f05; }
     border-radius: .85rem;
     padding: .6rem;
     img { width: 100%; }
@@ -197,7 +200,7 @@
   mask-image: linear-gradient(transparent, black 15% 85%, transparent);
 }
 .voices-track {
-  animation: reply-scroll 65s linear infinite;
+  animation: reply-scroll 140s linear infinite;
   > div {
     display: grid;
     gap: .8rem;
@@ -437,6 +440,13 @@
 }
 
 @media (max-width: 42rem) {
+  .map-showcase, .reach, .recent, .home-sdk, .home-social { margin-block: 0; }
+  .reach, .recent, .home-sdk { gap: 1.1rem; }
+  .reach { padding-block: 1.5rem; }
+  .home-sdk { padding-top: 1.5rem; }
+  .home-sdk h2, .reach h2 { margin-bottom: .8rem; }
+  .home-links, .install-line { margin-block: 1rem 0; }
+  .recent h3 { margin-block: .25rem; }
   .recent > a:not(:first-of-type):has(img) {
     align-items: start;
     img { aspect-ratio: 1; }

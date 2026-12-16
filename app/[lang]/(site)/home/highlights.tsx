@@ -111,22 +111,37 @@ const labels = {
 };
 
 const replies = [
-  ['opz7eve', '2130641485536309702', 'best maps ever, one of the reasons why i keep playing'],
-  ['Steve_Liu_98', '2132480982620033535', '太强大了，感谢各位的辛苦付出'],
-  ['86_Gacha', '2129731607972270473', "such a great work, I've always wanted to see all the map combined from above"],
-  ['LizeroxLZ', '2130486140209922305', 'Best Endfield map 👍'],
-  ['frankiethen', '2129626089303814634', 'This is really, really cool. Thanks for sharing.'],
-  ['i_pipil', '2130528175742697745', "Y'ALL MAD, DESERVE ABSOLUTE RESPECT"],
-  ['humble4266', '2132468856241504303', '好棒，更加期待 2.0 的地图了'],
-  ['ZekromZero', '2130559115139412225', 'Freaking amazing work! 👏👏👏'],
-  ['Riel2946_Riel', '2132635813825642539', 'Masterpiece'],
-  ['arsharsene', '2129630532707500150', 'Woilah, keren banget cok! appreciate it! thanks for your hard works!'],
-  ['BOLTTHELEGEND', '2129625794008031413', 'So this what it fully looks like looks awesome.'],
-  ['GraveLandPirate', '2132472653143572720', 'This is cool'],
-  ['Savior_Of_Edge', '2130503843880534143', 'Peak af!!'],
-  ['TheWild48349791', '2132555910509895913', 'Gods work bro holy shiet🔥🔥🔥'],
-  ['azklxrdee', '2132478011437900048', 'idk how many people work in this project but it looks AMAZING. every corner fits perfectly, what an incredible job!!! i feel happy to see this project grow over time since it began'],
-];
+  ["SKPORT", "replies/skport-9", "https://www.skport.com/article?id=2012107376411666519&i18n_lang=en", "Hachi — I know at this point interactable maps are just a common thing in many gachas, but I still wanna say this one feels special. Not only the aesthetics capture the vibe of the game, the UI feels very intuitive, hard to believe it's a fanmade project. One important detail I loved is how location pins change depending on the zoom level, preventing clutter, making information more clearly visible.", 676, 235],
+  ["X", "2130641485536309702", "https://x.com/opz7eve/status/2130641485536309702", "@opz7eve — best maps ever, one of the reasons why i keep playing", 1180, 196],
+  ["Reddit", "replies/reddit-0", "https://www.reddit.com/r/Endfield/comments/1yapgnj/comment/19ti0afg3rp42/", "ProofThatIExist — Definitely mention it in the survey. It would help a lot as the maps become more complex in future patches. I recommend using this site for now. It even shows you the locations for the collectibles. https://opendfieldmap.org/layer/", 533, 163],
+  ["X", "2132480982620033535", "https://x.com/Steve_Liu_98/status/2132480982620033535", "@Steve_Liu_98 — 太强大了，感谢各位的辛苦付出", 1180, 244],
+  ["Bilibili", "replies/bili-35", "https://www.bilibili.com/video/BV1bpCFzzE39", "秒冬七：特别特别好用！！一时兴起想补完收集，对照找了四个小时补完了缺的四十多个点", 680, 114],
+  ["X", "2129731607972270473", "https://x.com/86_Gacha/status/2129731607972270473", "@86_Gacha — such a great work, I've always wanted to see all the map combined from above", 1180, 244],
+  ["Reddit", "replies/reddit-1", "https://www.reddit.com/r/Endfield/comments/1yapgnj/comment/19ti0mxmf8pnl/", "Bitconecc — Whoa okay. this is fan-made?? the AK fandom really is something else. This is basically what I’m asking for, plus much more lmao. Ofc, I’d prefer it in-game, and without the collectibles markers. Anyway, I’ve finished exploring already, but thanks anyway!", 501, 160],
+  ["X", "2130486140209922305", "https://x.com/LizeroxLZ/status/2130486140209922305", "@LizeroxLZ — Best Endfield map 👍", 1180, 196],
+  ["Bilibili", "replies/bili-1", "https://www.bilibili.com/video/BV1bpCFzzE39", "鸦皇万岁：太强了，甚至有配图，甚至有解谜助力。这波必须给没见过的朋友推广一下", 620, 108],
+  ["X", "2129626089303814634", "https://x.com/frankiethen/status/2129626089303814634", "@frankiethen — This is really, really cool. Thanks for sharing.", 1180, 196],
+  ["SKPORT", "replies/skport-12", "https://www.skport.com/article?id=2012107376411666519&i18n_lang=en", "Yuuki_22 — You are Awesome. This is gonna help so many new players like me NGL. The UI is so polished. I didn't get any problems. Thank you from the bottom of my heart", 676, 158],
+  ["X", "2130528175742697745", "https://x.com/i_pipil/status/2130528175742697745", "@i_pipil — Y'ALL MAD, DESERVE ABSOLUTE RESPECT", 1180, 196],
+  ["森空岛", "replies/skland-1", "https://www.skland.com/article?id=3302129", "魂之轻语 理性的技术大佬！点赞收藏支持了，可惜我专业不对口，帮不上什么忙", 780, 78],
+  ["X", "2132468856241504303", "https://x.com/humble4266/status/2132468856241504303", "@humble4266 — 好棒，更加期待 2.0 的地图了", 1180, 244],
+  ["Reddit", "replies/reddit-2", "https://www.reddit.com/r/Endfield/comments/1yapgnj/comment/19ti8roex8vl1/", "yurilnw123 — Damn wtf is that site? Would 100% love to have that in game.", 501, 100],
+  ["X", "2130559115139412225", "https://x.com/ZekromZero/status/2130559115139412225", "@ZekromZero — Freaking amazing work! 👏👏👏", 1180, 196],
+  ["Bilibili", "replies/bili-4", "https://www.bilibili.com/video/BV1bpCFzzE39", "mefist-兰登版：兄弟，你做的好啊兄弟，我应该向你支付使用这个工具的费用", 620, 118],
+  ["X", "2132635813825642539", "https://x.com/Riel2946_Riel/status/2132635813825642539", "@Riel2946_Riel — Masterpiece", 1180, 196],
+  ["SKPORT", "replies/skport-11", "https://www.skport.com/article?id=2012107376411666519&i18n_lang=en", "SPECTER — HOLY GOATED this is so well done and polished thanks for the help my man", 676, 338],
+  ["X", "2129630532707500150", "https://x.com/arsharsene/status/2129630532707500150", "@arsharsene — Woilah, keren banget cok! appreciate it! thanks for your hard works!", 1180, 196],
+  ["Bilibili", "replies/bili-11", "https://www.bilibili.com/video/BV1bpCFzzE39", "鈴鹿鞠葉：做的真的不错，感觉以后这个网站会被yj收编", 610, 109],
+  ["X", "2129625794008031413", "https://x.com/BOLTTHELEGEND/status/2129625794008031413", "@BOLTTHELEGEND — So this what it fully looks like looks awesome.", 1180, 196],
+  ["Reddit", "replies/reddit-10", "https://www.reddit.com/r/Endfield/comments/1yapgnj/comment/19tihnc0ui5lu/", "StarkWiz — This is crazy they added 3d depth to it. How they map out this stuff lol", 501, 116],
+  ["X", "2132472653143572720", "https://x.com/GraveLandPirate/status/2132472653143572720", "@GraveLandPirate — This is cool", 1180, 196],
+  ["Bilibili", "replies/bili-14", "https://www.bilibili.com/video/BV1bpCFzzE39", "棘アリマスカ：就像西方不能失去耶路撒冷，明日方舟玩家不能失去PRTS，终末地玩家也不能失去终末测绘所的地图集", 880, 116],
+  ["X", "2130503843880534143", "https://x.com/Savior_Of_Edge/status/2130503843880534143", "@Savior_Of_Edge — Peak af!!", 1180, 248],
+  ["SKPORT", "replies/skport-14", "https://www.skport.com/article?id=2012107376411666519&i18n_lang=en", "Omaba — Sick, love the UI.", 676, 132],
+  ["X", "2132555910509895913", "https://x.com/TheWild48349791/status/2132555910509895913", "@TheWild48349791 — Gods work bro holy shiet🔥🔥🔥", 1180, 196],
+  ["Bilibili", "replies/bili-55", "https://www.bilibili.com/video/BV1bpCFzzE39", "血狼ZC艾录：有那么好的网站怎么不早点告诉我", 540, 104],
+  ["X", "2132478011437900048", "https://x.com/azklxrdee/status/2132478011437900048", "@azklxrdee — idk how many people work in this project but it looks AMAZING. every corner fits perfectly, what an incredible job!!! i feel happy to see this project grow over time since it began", 1180, 344],
+] as const;
 
 const previews: Record<string, string> = {
   'update-26Nov-1': '26Nov/fig2',
@@ -189,9 +204,9 @@ export function Highlights({ lang }: { lang: keyof typeof labels }) {
             <div className="voices-track">
               {[false, true].map(duplicate => (
                 <div key={String(duplicate)} aria-hidden={duplicate}>
-                  {replies.map(([author, id, quote]) => (
-                    <a key={id} href={`https://x.com/${author}/status/${id}`} tabIndex={duplicate ? -1 : 0}>
-                      <img src={`/home/${id}.jpg`} alt={`@${author} — ${quote}`} />
+                  {replies.map(([platform, id, url, quote, width, height]) => (
+                    <a key={id} data-platform={platform} href={url} tabIndex={duplicate ? -1 : 0}>
+                      <img src={`/home/${id}.jpg`} alt={`${platform} · ${quote}`} width={width} height={height} loading="lazy" />
                     </a>
                   ))}
                 </div>
