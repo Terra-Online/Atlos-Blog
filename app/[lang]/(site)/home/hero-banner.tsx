@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useCallback, useState } from "react";
+import { useEffect, useRef, useCallback, useState } from "react";
 import { PillButton } from "./pill-button";
 
 const IMAGES = [
@@ -35,8 +35,6 @@ const PH_BLUR_DOWN = 0.88;
 const OP_START = 0.3;
 /** Opacity crossfade ends at this fraction – slightly after PH2. */
 const OP_END = 0.85;
-/** Text color interpolation duration when slide text style changes. */
-const TEXT_COLOR_TRANSITION_MS = 1500;
 
 // ── Peak filter values at mid-transition ────────────────────────────────────
 /** Peak Gaussian blur radius (px). */
@@ -57,56 +55,6 @@ const PARALLAX_PCT = 2.5;
 /** Lerp smoothing factor per animation frame. */
 const PARALLAX_LERP = 0.08;
 
-type SubtitleStyle = {
-  color: string;
-  blendMode: React.CSSProperties["mixBlendMode"];
-};
-
-type SlideTextStyle = {
-  titleColor: string;
-  titleBlendMode: React.CSSProperties["mixBlendMode"];
-  subtitle: SubtitleStyle;
-};
-
-const SLIDE_TEXT_STYLES: SlideTextStyle[] = [
-  {
-    titleColor: "#333",
-    titleBlendMode: "luminosity",
-    subtitle: { color: "#216364", blendMode: "plus-darker" },
-  },
-  {
-    titleColor: "#333",
-    titleBlendMode: "luminosity",
-    subtitle: { color: "#216364", blendMode: "plus-darker" },
-  },
-  {
-    titleColor: "#855B2F",
-    titleBlendMode: "difference",
-    subtitle: { color: "#E5390E", blendMode: "color-burn" },
-  },
-  {
-    titleColor: "#223C3A",
-    titleBlendMode: "color-burn",
-    subtitle: { color: "#216364", blendMode: "plus-darker" },
-  },
-  {
-    titleColor: "#333",
-    titleBlendMode: "color-burn",
-    subtitle: { color: "#0D4A4B", blendMode: "color-burn" },
-  },
-  {
-    titleColor: "#333",
-    titleBlendMode: "luminosity",
-    subtitle: { color: "#216364", blendMode: "plus-darker" },
-  },
-];
-/**
- * SF Pro Display is the system UI font on Apple platforms.
- * On other platforms the stack falls back to similar geometric sans-serifs.
- */
-const SF_DISPLAY_FAMILY =
-  '"SF Pro Display", "SF Display Pro", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif';
-
 // ── Helpers ────────────────────────────────────────────────────────────────
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
@@ -115,39 +63,6 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
  * Input/output: [0, 1].  Starts slow, accelerates toward 1.
  */
 const easeInCubic = (t: number) => t * t * t;
-
-// ── Text colors follow the active slide ────────────────────────────────────
-function TextLines({ slideIndex, title, subtitle }: { slideIndex: number; title: string; subtitle: string }) {
-  const style = SLIDE_TEXT_STYLES[slideIndex % SLIDE_TEXT_STYLES.length];
-  const colorTransition = `color ${TEXT_COLOR_TRANSITION_MS}ms ease`;
-
-  return (
-    <>
-      <h1
-        className="hero-banner__title"
-        style={{
-          color: style.titleColor,
-          mixBlendMode: style.titleBlendMode,
-          transition: colorTransition,
-          fontFamily: SF_DISPLAY_FAMILY,
-        }}
-      >
-        {title}
-      </h1>
-      <p
-        className="hero-banner__subtitle"
-        style={{
-          color: style.subtitle.color,
-          mixBlendMode: style.subtitle.blendMode,
-          transition: colorTransition,
-          fontFamily: SF_DISPLAY_FAMILY,
-        }}
-      >
-        {subtitle}
-      </p>
-    </>
-  );
-}
 
 // ── Component ──────────────────────────────────────────────────────────────
 export function HeroBanner({ title, subtitle, open, github }: {
@@ -167,14 +82,6 @@ export function HeroBanner({ title, subtitle, open, github }: {
   /** Incoming background-image div (fades in during transition). */
   const nextRef = useRef<HTMLDivElement>(null);
 
-  /**
-   * Which slide's text style is currently shown.
-   * Hard-switches at opT ≥ 0.5 (under peak blur, visually seamless).
-   */
-  const [slideTextIdx, setSlideTextIdx] = useState(0);
-  /** Prevents multiple setState calls within a single transition. */
-  const didTextSwapRef = useRef(false);
-
   // ── Slideshow state (refs → no re-renders) ───────────────────────────────
   const currentIdxRef = useRef(0);
   const isTransitioningRef = useRef(false);
@@ -190,7 +97,9 @@ export function HeroBanner({ title, subtitle, open, github }: {
 
   useEffect(() => {
     const query = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-    const update = () => setEffectsEnabled(query.matches);
+    const update = () => setEffectsEnabled(query.matches && (
+      CSS.supports('backdrop-filter', 'blur(1px)') || CSS.supports('-webkit-backdrop-filter', 'blur(1px)')
+    ));
     update();
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
@@ -208,8 +117,6 @@ export function HeroBanner({ title, subtitle, open, github }: {
       nextRef.current.style.backgroundImage = `url('${IMAGES[nextIdx]}')`;
       nextRef.current.style.opacity = "0";
     }
-
-    didTextSwapRef.current = false;
 
     const start = performance.now();
 
@@ -271,12 +178,6 @@ export function HeroBanner({ title, subtitle, open, github }: {
       if (currentRef.current) currentRef.current.style.opacity = String(currImgOp);
       if (nextRef.current) nextRef.current.style.opacity = String(nextImgOp);
 
-      // Hard-swap text style at the opacity crossfade midpoint (under peak blur).
-      if (!didTextSwapRef.current && opT >= 0.5) {
-        didTextSwapRef.current = true;
-        setSlideTextIdx(nextIdx);
-      }
-
       if (t < 1) {
         transitionRafRef.current = requestAnimationFrame(tick);
       } else {
@@ -290,9 +191,6 @@ export function HeroBanner({ title, subtitle, open, github }: {
         if (nextRef.current) nextRef.current.style.opacity = "0";
         if (layerRef.current)
           layerRef.current.style.filter = "blur(0px) contrast(1) brightness(1) grayscale(0)";
-
-        // Ensure text index is up to date (may have been set already mid-transition).
-        setSlideTextIdx(nextIdx);
 
         isTransitioningRef.current = false;
         timerRef.current = setTimeout(runTransition, DISPLAY_MS);
@@ -411,7 +309,8 @@ export function HeroBanner({ title, subtitle, open, github }: {
         </div>
       ) : <div className="hero-banner__scrim" />}
       <div className="hero-banner__text">
-        <TextLines slideIndex={slideTextIdx} title={title} subtitle={subtitle} />
+        <h1 className="hero-banner__title">{title}</h1>
+        <p className="hero-banner__subtitle">{subtitle}</p>
           <div className="hero-banner__cta">
             <PillButton
               href="https://opendfieldmap.org/"
