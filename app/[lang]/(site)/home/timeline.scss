@@ -2,7 +2,6 @@
   --gold: #b58437;
   --sand: #937754;
   --rail: hsl(var(--fd-foreground) / .16);
-  --panel: min(23rem, 100%);
   width: 100%;
   &::after { content: ''; display: block; height: var(--travel, 0px); }
   > div {
@@ -24,33 +23,47 @@
   }
   li {
     position: relative;
-    flex: 0 0 var(--panel);
-    aspect-ratio: 368 / 300;
+    flex-shrink: 0;
+    height: 300px;
   }
-  strong {
+  .version {
     position: absolute;
-    left: 4%;
+    left: 64px;
     top: 50%;
-    translate: 0 -50%;
-    padding: .15rem .55rem;
-    background: hsl(var(--fd-background));
-    font: 1.25rem/1.05 var(--oem-code-font);
+    translate: -50% -50%;
+    text-align: center;
     display: grid;
-    gap: .1rem;
-    z-index: 1;
+    grid-template-rows: 24px 24px 24px;
+    align-items: center;
+    strong { font: 1.35rem/1 var(--oem-code-font); }
+    &::before {
+      content: '';
+      grid-row: 2;
+      justify-self: center;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
   }
-  a { display: contents; --progress: 1; }
-  svg {
+  time {
+    font: .88rem/1 var(--oem-code-font);
+    color: hsl(var(--fd-muted-foreground));
+  }
+  a {
+    --progress: 1;
     position: absolute;
-    inset: 0;
-    width: 100%;
+    top: 50%;
     pointer-events: none;
-    color: color-mix(in oklab, var(--gold), var(--sand) calc(var(--progress, 1) * 100%));
+    color: hsl(var(--fd-foreground));
   }
-  [data-fork=true] svg {
-    color: color-mix(in oklab, var(--sand), var(--gold) calc(var(--progress, 1) * 100%));
+  svg {
+    width: 100%;
+    display: block;
+    overflow: visible;
+    color: color-mix(in oklab, var(--gold), var(--sand) calc(var(--progress) * 100%));
   }
-  svg, svg * { transition: none; }
+  svg, path { transition: none; }
   path {
     fill: none;
     stroke: currentColor;
@@ -62,47 +75,41 @@
   }
   a span {
     position: absolute;
-    white-space: nowrap;
-    opacity: clamp(0, calc((var(--progress) - .06) * 4), 1);
-    display: flex;
-    align-items: baseline;
-    gap: .55rem;
-    font-size: 1.05rem;
+    top: 100%;
+    left: 0;
+    pointer-events: auto;
+    display: grid;
+    width: max-content;
+    max-width: 230px;
+    gap: 5px;
+    padding: 9px 0;
+    font-size: 1rem;
     font-weight: 550;
-    line-height: 1.2;
-    padding-block: .5rem;
-    letter-spacing: -.025em;
+    line-height: 1.16;
+    letter-spacing: -.02em;
+    opacity: clamp(0, calc((var(--progress) - .04) * 4), 1);
   }
-  a:nth-of-type(-n+2) span { translate: 0 -100%; }
-  a:nth-of-type(1) span { translate: -28% -100%; }
-  a:nth-of-type(4):not([data-fork=true]) span { translate: -25% 0; }
-  a:nth-of-type(2) span, a:nth-of-type(3) span { font-size: .98rem; }
-  a:nth-of-type(2) span, a:nth-of-type(3):not([data-fork=true]) span {
-    flex-direction: column;
-    gap: .14rem;
+  [data-upper=true] {
+    top: auto;
+    bottom: 50%;
+    svg { transform: scaleY(-1); }
+    span { top: auto; bottom: 100%; }
+    time { order: -1; }
   }
-  a:nth-of-type(3):not([data-fork=true]) time { order: 1; }
-  a[data-fork=true] span {
-    translate: -100% 0;
-    opacity: clamp(0, calc((var(--progress) - .48) * 3), 1);
-  }
-  time {
-    font: .88rem/1 var(--oem-code-font);
-    letter-spacing: normal;
-    color: hsl(var(--fd-muted-foreground));
+  [data-fork=true] {
+    svg { color: color-mix(in oklab, var(--sand), var(--gold) calc(var(--progress) * 100%)); }
+    span {
+      left: auto;
+      right: 0;
+      text-align: right;
+      opacity: clamp(0, calc((var(--progress) - .52) * 3), 1);
+    }
   }
   a:is(:hover, :focus-visible) time { color: var(--gold); }
   a:focus-visible span { opacity: 1; outline: 2px solid currentColor; }
 }
 .dark .map-history {
-  --gold: #f1c478;
+  --gold: #ebc88a;
   --sand: #c9bfa7;
 }
 .map-history.is-pinned ol { overflow-x: hidden; }
-@media (max-width: 26rem) {
-  .map-history {
-    a:nth-of-type(n) span { font-size: 3.65vw; gap: .35rem; }
-    time { font-size: 3vw; }
-    strong { font-size: 1rem; }
-  }
-}
