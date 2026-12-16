@@ -48,7 +48,13 @@ export function HeroBanner({ title, subtitle, open, github }: {
 
     const reset = () => { layer.style.transform = ''; };
     const move = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') return;
       const rect = outer.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right ||
+          event.clientY < rect.top || event.clientY > rect.bottom) {
+        reset();
+        return;
+      }
       const x = (rect.left + rect.width / 2 - event.clientX) * .05;
       const y = (rect.top + rect.height / 2 - event.clientY) * .05;
       layer.style.transform = `translate3d(${x}px, ${y}px, 0)`;
@@ -58,6 +64,9 @@ export function HeroBanner({ title, subtitle, open, github }: {
       clearTimeout(timer);
       outer.removeEventListener('pointermove', move);
       outer.removeEventListener('pointerleave', reset);
+      outer.removeEventListener('pointercancel', reset);
+      window.removeEventListener('blur', reset);
+      window.removeEventListener('scroll', reset);
       reset();
     };
     const update = () => {
@@ -72,6 +81,9 @@ export function HeroBanner({ title, subtitle, open, github }: {
       timer = setTimeout(advance, DISPLAY_MS);
       outer.addEventListener('pointermove', move);
       outer.addEventListener('pointerleave', reset);
+      outer.addEventListener('pointercancel', reset);
+      window.addEventListener('blur', reset);
+      window.addEventListener('scroll', reset, { passive: true });
     };
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;

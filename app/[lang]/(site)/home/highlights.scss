@@ -266,7 +266,7 @@
   display: flex;
   align-items: center;
   gap: .7ch;
-  font: 400 clamp(min(4vw, .9rem), 1.4vw, 1.35rem) / 1.6 'MPlus1Code60', monospace;
+  font: 400 clamp(min(4vw, .9rem), 1.4vw, 1.35rem) / 1.6 var(--oem-code-font);
   margin: 1.6rem 0;
   flex-wrap: wrap;
   span { color: #dc6042; }
@@ -304,7 +304,9 @@
   }
   [data-icon=prompt]::before {
     content: 'AI';
-    font: 650 .95rem/1 system-ui, sans-serif;
+    font-size: .95rem;
+    font-weight: 650;
+    line-height: 1;
     letter-spacing: -.04em;
   }
   [data-icon=done]::before {

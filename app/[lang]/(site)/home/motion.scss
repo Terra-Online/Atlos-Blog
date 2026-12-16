@@ -49,8 +49,8 @@
 }
 
 @keyframes home-type {
-  from { width: 0; }
-  to { width: 30ch; }
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
 }
 
 @supports (animation-timeline: view()) and (animation-range: entry 0% entry 100%) {
@@ -72,8 +72,6 @@
       .install-line {
         view-timeline-name: --command;
         code {
-          overflow: hidden;
-          box-sizing: content-box;
           border-right: .12em solid #dc6042;
           animation: home-type steps(30, end) both;
           animation-timeline: --command;
@@ -107,7 +105,15 @@
         }
       }
 
-      @media (min-width: 60.01rem) {
+      @media (pointer: coarse) {
+        .scroll-heading span { animation: none; }
+        .recent > a:first-of-type img, .home-sdk > img {
+          animation: none;
+          mask-image: none;
+        }
+      }
+
+      @media (min-width: 60.01rem) and (pointer: fine) {
         .voices {
           animation: home-drift linear both;
           animation-timeline: --section;

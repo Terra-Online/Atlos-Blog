@@ -50,7 +50,7 @@
 }
 
 .kicker, .count {
-  font-family: 'MPlus1Code60', monospace;
+  font-family: var(--oem-code-font);
 }
 
 .kicker {

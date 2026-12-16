@@ -187,12 +187,14 @@ html[lang='ja'] body {
 }
 
 /* Code / monospace */
+html {
+  --oem-code-font: 'MPlus1Code60', SFMono-Regular, Menlo, Monaco, Consolas, 'Geist', sans-serif;
+}
+
 html code,
 html kbd,
 html pre {
-  font-family:
-    'MPlus1Code60',
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--oem-code-font);
 }
 
 /* ── Theme Transition ─────────────────────────────────────────────────────── */
