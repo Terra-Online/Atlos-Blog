@@ -83,18 +83,14 @@ export function MapShowcase({ title, options }: { title: string; options: Option
                 select(index);
               }}
             >
-              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
-                {index === 0 && <path d="M16 2v7m0 14v7M2 16h7m14 0h7M27 16a11 11 0 1 0-22 0 11 11 0 1 0 22 0M19 16a3 3 0 1 0-6 0 3 3 0 1 0 6 0" />}
-                {index === 1 && <path d="m2 10 14-7 14 7-14 7zM2 16l14 7 14-7M2 22l14 7 14-7" />}
-                {index === 2 && <path d="M5 3h16l6 6v20H5zM20 3v7h7M10 15h12M10 20h12M10 25h7" />}
-              </svg>
+              <span aria-hidden style={{ maskImage: `url(/home/modes/${item.mode}.svg)` }} />
             </button>
           ))}
         </div>
         <a className="map-story" href={`https://${mode}.oem.re/`}>
           {options.map((item, index) => (
             <div key={item.mode} aria-hidden={current !== index}>
-              <h2>{item.name} <span aria-hidden>↗</span></h2>
+              <h2>{item.name}</h2>
               <p>{item.description}</p>
             </div>
           ))}

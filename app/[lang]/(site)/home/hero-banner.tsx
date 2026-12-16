@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useCallback, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PillButton } from "./pill-button";
 
 const IMAGES = [
@@ -12,302 +12,99 @@ const IMAGES = [
   "/home/bg/bg6.webp",
 ];
 
-/** ms each image is held before the next transition begins. */
-const DISPLAY_MS = 30000;
-/** Total RAF-driven transition duration (ms). */
-const TRANSITION_MS = 7500;
+const DISPLAY_MS = 30_000;
 
-// ── Transition phase boundaries (fraction of TRANSITION_MS, 0–1) ───────────
-/** End of ramp-up phase (blur/contrast rise, opacities frozen). */
-const PH1 = 0.4;
-/**
- * End of peak-hold / start of ramp-down.
- * Set near the midpoint of the opacity crossfade so blur begins clearing
- * as soon as the new image shape is discernible.
- */
-const PH2 = 0.55;
-/**
- * Blur reaches 0 at this fraction (must be ≤ 1).
- * Contrast/brightness/grayscale continue recovering until t=1.
- */
-const PH_BLUR_DOWN = 0.88;
-/** Opacity crossfade starts at this fraction – slightly before PH1. */
-const OP_START = 0.3;
-/** Opacity crossfade ends at this fraction – slightly after PH2. */
-const OP_END = 0.85;
-
-// ── Peak filter values at mid-transition ────────────────────────────────────
-/** Peak Gaussian blur radius (px). */
-const MAX_BLUR = 36;
-/** Peak CSS contrast() – kept close to 1 to avoid crushed blacks/whites. */
-const MAX_CONTRAST = 1.35;
-/** Floor CSS brightness() – darkens slightly to suppress local highlights. */
-const MIN_BRIGHTNESS = 0.82;
-/** Peak CSS grayscale() – desaturates to prevent blown-out saturated areas. */
-const MAX_GRAYSCALE = 0.28;
-
-// ── Parallax ────────────────────────────────────────────────────────────────
-/**
- * Images layer oversized by ±PARALLAX_PCT on each edge.
- * Mouse movement shifts the layer in the opposite direction by up to PARALLAX_PCT.
- */
-const PARALLAX_PCT = 2.5;
-/** Lerp smoothing factor per animation frame. */
-const PARALLAX_LERP = 0.08;
-
-// ── Helpers ────────────────────────────────────────────────────────────────
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-
-/**
- * Ease-in cubic – approximates CSS cubic-bezier(0.42, 0, 1, 1).
- * Input/output: [0, 1].  Starts slow, accelerates toward 1.
- */
-const easeInCubic = (t: number) => t * t * t;
-
-// ── Component ──────────────────────────────────────────────────────────────
 export function HeroBanner({ title, subtitle, open, github }: {
   title: string; subtitle: string; open: string; github: string;
 }) {
-  const [effectsEnabled, setEffectsEnabled] = useState(false);
-  /** Outer clipping frame for pointer coordinates. */
   const outerRef = useRef<HTMLDivElement>(null);
-  /**
-   * The images layer.  It is 105% × 105%, offset −2.5% from each edge
-   * so it always covers the outer frame.  Both the CSS filter (blur/contrast)
-   * and the parallax translate are applied here.
-   */
   const layerRef = useRef<HTMLDivElement>(null);
-  /** Currently-visible background-image div. */
-  const currentRef = useRef<HTMLDivElement>(null);
-  /** Incoming background-image div (fades in during transition). */
-  const nextRef = useRef<HTMLDivElement>(null);
-
-  // ── Slideshow state (refs → no re-renders) ───────────────────────────────
-  const currentIdxRef = useRef(0);
-  const isTransitioningRef = useRef(false);
-  const transitionRafRef = useRef<number | null>(null);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // ── Parallax state ───────────────────────────────────────────────────────
-  /** Smoothed current mouse position (0–1 each axis). */
-  const smoothMouseRef = useRef({ x: 0.5, y: 0.5 });
-  /** Raw target mouse position updated on mousemove. */
-  const targetMouseRef = useRef({ x: 0.5, y: 0.5 });
-  const parallaxRafRef = useRef<number | null>(null);
+  const [current, setCurrent] = useState(0);
+  const [incoming, setIncoming] = useState<number | null>(null);
 
   useEffect(() => {
-    const query = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-    const update = () => setEffectsEnabled(query.matches && (
-      CSS.supports('backdrop-filter', 'blur(1px)') || CSS.supports('-webkit-backdrop-filter', 'blur(1px)')
-    ));
-    update();
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
-  }, []);
-
-  // ── Transition logic ─────────────────────────────────────────────────────
-  const runTransition = useCallback(() => {
-    if (isTransitioningRef.current) return;
-    isTransitioningRef.current = true;
-
-    const nextIdx = (currentIdxRef.current + 1) % IMAGES.length;
-
-    // Prime the incoming image (invisible).
-    if (nextRef.current) {
-      nextRef.current.style.backgroundImage = `url('${IMAGES[nextIdx]}')`;
-      nextRef.current.style.opacity = "0";
-    }
-
-    const start = performance.now();
-
-    const tick = (now: number) => {
-      const t = Math.min((now - start) / TRANSITION_MS, 1); // 0 → 1
-
-      /**
-       * Filter timeline:
-       *   0.00 – PH1   Phase 1 – blur/contrast ramp UP   (ease-in)
-       *   PH1  – PH2   Phase 2 – filters held at peak
-       *   PH2  – 1.00  Phase 3 – blur/contrast ramp DOWN  (linear)
-       *
-       * Opacity timeline (independent, wider window):
-       *   0    – OP_START  current=1 / next=0  (frozen)
-       *   OP_START – OP_END  crossfade
-       *   OP_END – 1        current=0 / next=1  (frozen)
-       */
-      let blur: number;
-      let contrast: number;
-      let brightness: number;
-      let grayscale: number;
-      let currImgOp: number;
-      let nextImgOp: number;
-
-      if (t < PH1) {
-        // Phase 1 – filter ramps up with ease-in, images frozen
-        const pLin = t / PH1;
-        const p    = easeInCubic(pLin);
-        blur       = p * MAX_BLUR;
-        contrast   = 1 + p * (MAX_CONTRAST - 1);
-        brightness = 1 - p * (1 - MIN_BRIGHTNESS);
-        grayscale  = p * MAX_GRAYSCALE;
-      } else if (t < PH2) {
-        // Phase 2 – filters held at peak values
-        blur       = MAX_BLUR;
-        contrast   = MAX_CONTRAST;
-        brightness = MIN_BRIGHTNESS;
-        grayscale  = MAX_GRAYSCALE;
-      } else {
-        // Phase 3 – filter ramps back down (linear)
-        const pBlur = Math.min((t - PH2) / (PH_BLUR_DOWN - PH2), 1);
-        const pRest = (t - PH2) / (1 - PH2);
-        blur       = MAX_BLUR * (1 - pBlur);
-        contrast   = MAX_CONTRAST - pRest * (MAX_CONTRAST - 1);
-        brightness = MIN_BRIGHTNESS + pRest * (1 - MIN_BRIGHTNESS);
-        grayscale  = MAX_GRAYSCALE * (1 - pRest);
-      }
-
-      // Opacity crossfade – independent window [OP_START, OP_END]
-      const opT = t <= OP_START ? 0 : t >= OP_END ? 1 : (t - OP_START) / (OP_END - OP_START);
-      currImgOp = 1 - opT;
-      nextImgOp = opT;
-
-      // Image filter / opacity.
-      if (layerRef.current) {
-        layerRef.current.style.filter =
-          `blur(${blur.toFixed(4)}px) contrast(${contrast.toFixed(3)}) brightness(${brightness.toFixed(3)}) grayscale(${grayscale.toFixed(3)})`;
-      }
-      if (currentRef.current) currentRef.current.style.opacity = String(currImgOp);
-      if (nextRef.current) nextRef.current.style.opacity = String(nextImgOp);
-
-      if (t < 1) {
-        transitionRafRef.current = requestAnimationFrame(tick);
-      } else {
-        // ── Finalise ──────────────────────────────────────────────────────
-        currentIdxRef.current = nextIdx;
-
-        if (currentRef.current) {
-          currentRef.current.style.backgroundImage = `url('${IMAGES[nextIdx]}')`;
-          currentRef.current.style.opacity = "1";
-        }
-        if (nextRef.current) nextRef.current.style.opacity = "0";
-        if (layerRef.current)
-          layerRef.current.style.filter = "blur(0px) contrast(1) brightness(1) grayscale(0)";
-
-        isTransitioningRef.current = false;
-        timerRef.current = setTimeout(runTransition, DISPLAY_MS);
-      }
-    };
-
-    transitionRafRef.current = requestAnimationFrame(tick);
-  }, []);
-
-  // ── Start slideshow only for animated views ──────────────────────────────
-  useEffect(() => {
-    if (!effectsEnabled) return;
-    timerRef.current = setTimeout(runTransition, DISPLAY_MS);
-
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-      if (transitionRafRef.current) cancelAnimationFrame(transitionRafRef.current);
-      isTransitioningRef.current = false;
-      if (layerRef.current) layerRef.current.style.filter = '';
-      if (currentRef.current) currentRef.current.style.opacity = '1';
-      if (nextRef.current) nextRef.current.style.opacity = '0';
-    };
-  }, [effectsEnabled, runTransition]);
-
-  // ── Pointer-driven parallax stops scheduling frames once settled ─────────
-  useEffect(() => {
-    if (!effectsEnabled) return;
     const outer = outerRef.current;
-    if (!outer) return;
+    const layer = layerRef.current;
+    if (!outer || !layer) return;
+    const query = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+    let visible = false;
+    let active = false;
+    let timer: ReturnType<typeof setTimeout>;
+    let version = 0;
 
-    const animate = () => {
-      const sm = smoothMouseRef.current;
-      const tm = targetMouseRef.current;
-
-      smoothMouseRef.current = {
-        x: lerp(sm.x, tm.x, PARALLAX_LERP),
-        y: lerp(sm.y, tm.y, PARALLAX_LERP),
-      };
-
-      if (layerRef.current && outerRef.current) {
-        const { width, height } = outerRef.current.getBoundingClientRect();
-        const tx = -(smoothMouseRef.current.x - 0.5) * width * (PARALLAX_PCT / 100) * 2;
-        const ty = -(smoothMouseRef.current.y - 0.5) * height * (PARALLAX_PCT / 100) * 2;
-        layerRef.current.style.transform = `translate(${tx}px, ${ty}px)`;
+    const advance = async () => {
+      const request = version;
+      const next = (current + 1) % IMAGES.length;
+      const image = new Image();
+      image.src = IMAGES[next];
+      try {
+        await image.decode();
+      } catch {
+        if (request === version) timer = setTimeout(advance, DISPLAY_MS);
+        return;
       }
-
-      const settled = Math.abs(sm.x - tm.x) < 0.001 && Math.abs(sm.y - tm.y) < 0.001;
-      parallaxRafRef.current = settled ? null : requestAnimationFrame(animate);
+      if (request === version) setIncoming(next);
     };
 
-    const schedule = () => {
-      if (parallaxRafRef.current === null) {
-        parallaxRafRef.current = requestAnimationFrame(animate);
-      }
-    };
-    const onMove = (event: PointerEvent) => {
+    const reset = () => { layer.style.transform = ''; };
+    const move = (event: PointerEvent) => {
       const rect = outer.getBoundingClientRect();
-      targetMouseRef.current = {
-        x: (event.clientX - rect.left) / rect.width,
-        y: (event.clientY - rect.top) / rect.height,
-      };
-      schedule();
+      const x = (rect.left + rect.width / 2 - event.clientX) * .05;
+      const y = (rect.top + rect.height / 2 - event.clientY) * .05;
+      layer.style.transform = `translate3d(${x}px, ${y}px, 0)`;
     };
-    const onLeave = () => {
-      targetMouseRef.current = { x: 0.5, y: 0.5 };
-      schedule();
+    const stop = () => {
+      version++;
+      clearTimeout(timer);
+      outer.removeEventListener('pointermove', move);
+      outer.removeEventListener('pointerleave', reset);
+      reset();
     };
-
-    outer.addEventListener('pointermove', onMove);
-    outer.addEventListener('pointerleave', onLeave);
+    const update = () => {
+      const enabled = visible && !document.hidden && query.matches;
+      if (enabled === active) return;
+      active = enabled;
+      if (!active) {
+        stop();
+        setIncoming(null);
+        return;
+      }
+      timer = setTimeout(advance, DISPLAY_MS);
+      outer.addEventListener('pointermove', move);
+      outer.addEventListener('pointerleave', reset);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      update();
+    });
+    observer.observe(outer);
+    document.addEventListener('visibilitychange', update);
+    query.addEventListener('change', update);
     return () => {
-      if (parallaxRafRef.current) cancelAnimationFrame(parallaxRafRef.current);
-      parallaxRafRef.current = null;
-      outer.removeEventListener('pointermove', onMove);
-      outer.removeEventListener('pointerleave', onLeave);
-      smoothMouseRef.current = { x: 0.5, y: 0.5 };
-      targetMouseRef.current = { x: 0.5, y: 0.5 };
-      if (layerRef.current) layerRef.current.style.transform = '';
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', update);
+      query.removeEventListener('change', update);
+      stop();
     };
-  }, [effectsEnabled]);
+  }, [current]);
 
   return (
-    <div
-      className="hero-banner"
-      ref={outerRef}
-    >
-      <div
-        className="hero-banner__layer"
-        ref={layerRef}
-        style={{
-          width: `${100 + PARALLAX_PCT * 2}%`,
-          height: `${100 + PARALLAX_PCT * 2}%`,
-          left: `-${PARALLAX_PCT}%`,
-          top: `-${PARALLAX_PCT}%`,
-        }}
-      >
-        {/* Include the first image in server-rendered HTML, before hydration. */}
-        <div
-          className="hero-banner__image"
-          ref={currentRef}
-          style={{ backgroundImage: `url('${IMAGES[0]}')` }}
-        />
-        <div
-          className="hero-banner__image"
-          ref={nextRef}
-          style={{
-            opacity: 0,
-          }}
-        />
+    <div className="hero-banner" ref={outerRef}>
+      <div className="hero-banner__layer" ref={layerRef} aria-hidden>
+        {[current, incoming].map(index => index === null ? null : (
+          <div
+            key={index}
+            className="hero-banner__image"
+            data-incoming={index === incoming || undefined}
+            style={{ backgroundImage: `url('${IMAGES[index]}')` }}
+            onAnimationEnd={event => {
+              if (index !== incoming || event.animationName !== 'hero-crossfade') return;
+              setCurrent(index);
+              setIncoming(null);
+            }}
+          />
+        ))}
       </div>
-
-      {/* Touch and reduced-motion views use a static scrim instead of GPU-heavy blur layers. */}
-      {effectsEnabled ? (
-        <div className="hero-banner__progressive-blur" aria-hidden>
-          <span /><span /><span />
-        </div>
-      ) : <div className="hero-banner__scrim" />}
       <div className="hero-banner__text">
         <h1 className="hero-banner__title">{title}</h1>
         <p className="hero-banner__subtitle">{subtitle}</p>

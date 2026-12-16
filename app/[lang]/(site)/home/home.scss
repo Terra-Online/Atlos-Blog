@@ -32,7 +32,7 @@
 .hero-banner__layer {
   position: absolute;
   pointer-events: none;
-  will-change: transform, filter;
+  inset: -2.5%;
 }
 
 .hero-banner__image {
@@ -42,32 +42,42 @@
   background-position: center;
 }
 
-.hero-banner__progressive-blur {
-  position: absolute;
-  inset: 0;
-  width: 73%;
-  pointer-events: none;
+@keyframes hero-crossfade {
+  0%, 10% { opacity: 0; }
+  85%, 100% { opacity: 1; }
+}
 
-  // Keep the backdrop in the map's stacking context so it samples the image.
-  > span {
-    position: absolute;
-    inset: 0;
-  }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hero-banner__layer { transition: transform .45s cubic-bezier(.17,.72,.28,1); }
 
-  @each $index, $radius, $end in (1, 54px, 76%), (2, 18px, 89%), (3, 5px, 100%) {
-    > span:nth-child(#{$index}) {
-      backdrop-filter: blur($radius);
-      -webkit-backdrop-filter: blur($radius);
-      mask-image: linear-gradient(to right, black ($end - 35%), transparent $end);
+  // Filter static copies once. Pointer movement translates the composite, so
+  // the blurred area never has to resample the backdrop behind the headline.
+  .hero-banner__image {
+    &::before, &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: inherit;
     }
+    &::before {
+      filter: blur(9px);
+      mask-image: linear-gradient(90deg, black 44%, transparent 73%);
+    }
+    &::after {
+      filter: blur(38px);
+      mask-image: linear-gradient(90deg, black 28%, transparent 58%);
+    }
+    &[data-incoming] { animation: hero-crossfade 7.5s linear both; }
   }
 }
 
-.hero-banner__scrim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, #f2f2ebed, #f2f2eb99 65%, #f2f2eb33);
-  pointer-events: none;
+@media (hover: none), (pointer: coarse), (pointer: none), (prefers-reduced-motion: reduce) {
+  .hero-banner__layer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #f2f2ebed, #f2f2eb99 65%, #f2f2eb33);
+  }
 }
 
 .hero-banner__text {
@@ -112,6 +122,26 @@
   flex-wrap: wrap;
   margin-top: clamp(2rem, 8svh, 6rem);
   gap: 1rem;
+}
+
+@media (min-width: 52rem) {
+  .hero-banner__text {
+    display: grid;
+    grid-template-rows: 48% 16% 36%;
+    align-items: center;
+    justify-content: stretch;
+    justify-items: start;
+    padding: 0 4.5%;
+    gap: 0;
+  }
+  .hero-banner__title {
+    align-self: end;
+    font-size: clamp(2.5rem, 4vw, 4rem);
+    font-weight: 600;
+    letter-spacing: -.035em;
+  }
+  .hero-banner__subtitle { font-size: clamp(1.25rem, 2.2vw, 2.2rem); }
+  .hero-banner__cta { margin-top: 0; }
 }
 
 .pill-button {
@@ -216,7 +246,7 @@
 }
 
 @media (max-width: 40rem) {
-  .hero-banner__scrim { background: linear-gradient(transparent, #f2f2ebed 45%); }
+  .hero-banner__layer::after { background: linear-gradient(transparent, #f2f2ebed 45%); }
 
   .hero-banner__cta {
     flex-direction: column;

@@ -77,7 +77,12 @@
     cursor: pointer;
     &[aria-pressed=true] { color: hsl(var(--fd-foreground)); }
   }
-  svg { width: 1.65rem; }
+  span {
+    width: 1.55rem;
+    height: 1.55rem;
+    background: currentColor;
+    mask: center / contain no-repeat;
+  }
 }
 
 .map-story {
@@ -88,7 +93,16 @@
   }
   h2 {
     font-size: clamp(1.7rem, 2.65vw, 2.7rem);
-    span { color: #e56342; }
+    &::after {
+      content: '';
+      display: inline-block;
+      width: .56em;
+      height: .56em;
+      margin-inline-start: .36em;
+      vertical-align: .08em;
+      background: currentColor;
+      mask: url('/home/modes/next.svg') center / contain no-repeat;
+    }
   }
   p {
     max-width: 32ch;
@@ -137,7 +151,7 @@
 .map-brand {
   position: absolute;
   z-index: 2;
-  top: 10%;
+  bottom: 4.5%;
   right: 2.5%;
   width: 28%;
   height: auto;
@@ -249,13 +263,61 @@
   display: flex;
   align-items: center;
   gap: .7ch;
-  font: clamp(.8rem, 1.15vw, 1.125rem) / 1.6 ui-monospace, monospace;
+  font: 400 clamp(min(4vw, .9rem), 1.4vw, 1.35rem) / 1.6 'MPlus1Code60', monospace;
   margin: 1.6rem 0;
+  flex-wrap: wrap;
   span { color: #dc6042; }
   code { white-space: pre; font: inherit; }
+  button {
+    display: grid;
+    place-items: center;
+    position: relative;
+    width: 2rem;
+    height: 2rem;
+    border-radius: .45rem;
+    cursor: pointer;
+    color: hsl(var(--fd-muted-foreground));
+    transition: background-color .2s, color .2s;
+    &:is(:hover, :focus-visible) {
+      background: hsl(var(--fd-muted));
+      color: hsl(var(--fd-foreground));
+    }
+    &::before { content: ''; }
+  }
+  [data-icon=copy] {
+    &::before, &::after {
+      content: '';
+      position: absolute;
+      width: .76rem;
+      height: .85rem;
+      border: 1.6px solid;
+      border-radius: .16rem;
+      translate: 2px 2px;
+    }
+    &::after {
+      translate: -2px -2px;
+      clip-path: polygon(0 0, 100% 0, 100% 22%, 23% 22%, 23% 100%, 0 100%);
+    }
+  }
+  [data-icon=prompt]::before {
+    content: 'AI';
+    font: 650 .95rem/1 system-ui, sans-serif;
+    letter-spacing: -.04em;
+  }
+  [data-icon=done]::before {
+    width: 1rem;
+    height: 1rem;
+    background: currentColor;
+    mask: url('/home/check.svg') center / contain no-repeat;
+  }
+  @media (max-width: 26rem) {
+    gap: .2rem;
+    font-size: 3.35vw;
+  }
 }
 
 .home-sdk {
+  textarea { width: 100%; min-height: 7rem; }
   padding-top: 3rem;
   border-top: 1px solid hsl(var(--fd-border));
   img { width: 100%; height: auto; border-radius: 1rem; }
@@ -275,7 +337,7 @@
   justify-items: center;
   align-content: center;
   gap: clamp(2rem, 4vw, 4rem);
-  h2 { text-align: center; text-wrap: balance; }
+  h2 { text-align: center; text-wrap: balance; text-shadow: 0 1px 6px #0009; }
 
   nav {
     display: grid;
@@ -288,12 +350,38 @@
     align-items: center;
     justify-content: center;
     gap: .65em;
-    min-height: 3rem;
+    min-height: calc(3rem + .6em);
+    margin: -.3em 4%;
+    border-radius: 2em;
     font-size: clamp(1.1rem, 1.6vw, 1.55rem);
     letter-spacing: -.025em;
     font-weight: 550;
-    &:is(:hover, :focus-visible) { color: #ffc428; }
+    -webkit-backdrop-filter: blur(0) brightness(1);
+    backdrop-filter: blur(0) brightness(1);
+    text-shadow: 0 1px 6px #000c;
+    &[data-platform="GitHub"] { --brand: #d1bcff; }
+    &[data-platform="Discord"] { --brand: #aeb5ff; }
+    &[data-platform="Bluesky"] { --brand: #77c5ff; }
+    &[data-platform="Twitter"] { --brand: #95d6ff; }
+    &[data-platform="Bilibili"] { --brand: #ffadc9; }
+    &[data-platform="QQ"] { --brand: #83deff; }
+    &[data-platform="Skland"] { --brand: #c9efa1; }
+    &[data-platform="SKPORT"] { --brand: #ffea85; }
+    &:is(:hover, :focus-visible) {
+      color: var(--brand);
+      background-color: rgb(10 14 20 / 45%);
+      box-shadow: 0 2px 4px rgb(0 0 0 / 18%), 0 8px 22px rgb(0 0 0 / 24%);
+      -webkit-backdrop-filter: blur(4px) brightness(1.15);
+      backdrop-filter: blur(4px) brightness(1.15);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      transition: color .25s, background-color .36s ease-in-out, box-shadow .36s ease-in-out,
+        -webkit-backdrop-filter .36s ease-in-out, backdrop-filter .36s ease-in-out;
+      span { transition: transform .4s cubic-bezier(.25,1.6,.45,1); }
+      &:is(:hover, :focus-visible) span { transform: translateY(-.12em) rotate(-7deg); }
+    }
   }
+  span { color: white; filter: drop-shadow(0 1px 3px #0008); }
   span, svg, a img {
     width: 1.45em;
     height: 1.45em;
@@ -303,23 +391,38 @@
   a img.two-tone { filter: invert(1) brightness(1.2); }
 }
 
-.social-night {
+.social-map {
   position: absolute;
+  inset: 0;
   z-index: -1;
-  top: 50%;
-  left: 50%;
-  translate: -50% -50%;
-  width: max(100%, clamp(69rem, 150svh, 108rem));
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  container-type: size;
+  content-visibility: auto;
   pointer-events: none;
+
+  // Wuling's west gate straddles the left edge. The canal axis is at tile y=43.75.
+  > div {
+    position: absolute;
+    top: 50%;
+    width: max(104%, 202cqh);
+    translate: -3.2% -43.75%;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+  }
+  i {
+    aspect-ratio: 1;
+    background: var(--day) center / 100% 100%;
+  }
   &::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: radial-gradient(ellipse, rgb(4 8 15 / 80%) 10%, rgb(4 8 15 / 55%) 60%, transparent);
+    background: radial-gradient(ellipse, #07132289 5%, #07132258 70%, #0713221c);
   }
-  img { width: 100%; height: auto; }
+}
+
+.dark .social-map {
+  i { background-image: var(--night); }
+  &::after { background: radial-gradient(ellipse, #04080f8c, #04080f29 80%); }
 }
 
 @media (max-width: 60rem) {
@@ -341,7 +444,6 @@
   }
   .home-social {
     nav { grid-template-columns: 1fr 1fr; gap: .75rem; }
-    .social-night { min-width: 90rem; }
-    a { justify-content: start; padding-inline-start: 8%; font-size: 1rem; }
+    a { margin-inline: 0; justify-content: start; padding-inline-start: 8%; font-size: 1rem; }
   }
 }

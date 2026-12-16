@@ -1,8 +1,10 @@
 import Link from 'next/link';
+import type { CSSProperties } from 'react';
 import { socialLinkItems } from '@/app/components/shared';
 import { localizePath, postDate } from '@/lib/i18n';
 import { blogSource } from '@/lib/source';
 import { MapShowcase } from './map-showcase';
+import { Install } from './install';
 import './highlights.scss';
 import './motion.scss';
 
@@ -27,8 +29,8 @@ const labels = {
     reach: 'In 2026, we’ve seen visits from 199 countries and regions. On our busiest day, over 21,000 visitors opened the map.',
     join: 'Join the community', translate: 'Help translate', pause: 'Pause scrolling',
     blog: 'Latest updates', all: 'All posts',
-    sdk: 'Put the map in your guide',
-    embed: 'Choose a region and floor, add your own markers and copy the code from our SDK demo.',
+    sdk: 'Integrate OEM into your website',
+    embed: 'Use our SDK to show your own markers on a map we keep up to date.',
     demo: 'Try the SDK', docs: 'API reference',
   },
   'zh-cn': {
@@ -42,8 +44,8 @@ const labels = {
     reach: '2026 年，来自 199 个国家和地区的访客打开过这张地图。最热闹的一天，有超过 2.1 万人来访。',
     join: '加入社区', translate: '参与翻译', pause: '暂停滚动',
     blog: '近期更新', all: '全部文章',
-    sdk: '把地图放进你的攻略',
-    embed: '在 SDK 演示页选好区域和楼层，加上自己的标记，复制代码就能嵌入网页。',
+    sdk: '在你的网站集成 OEM',
+    embed: '用 SDK 在地图上展示你的标记，地图数据由我们持续更新。',
     demo: '试用 SDK', docs: 'API 文档',
   },
   'zh-hk': {
@@ -57,8 +59,8 @@ const labels = {
     reach: '2026 年，來自 199 個國家及地區的訪客打開過這張地圖。最熱鬧的一天，有超過 2.1 萬人到訪。',
     join: '加入社群', translate: '參與翻譯', pause: '暫停捲動',
     blog: '近期更新', all: '所有文章',
-    sdk: '把地圖放進你的攻略',
-    embed: '在 SDK 示範頁選好區域和樓層，加入自己的標記，複製程式碼即可嵌入網頁。',
+    sdk: '在你的網站整合 OEM',
+    embed: '用 SDK 在地圖上顯示你的標記，地圖資料由我們持續更新。',
     demo: '試用 SDK', docs: 'API 文件',
   },
   ja: {
@@ -72,8 +74,8 @@ const labels = {
     reach: '2026年には199の国と地域からアクセスがあり、最も多い日には2万1千人以上が訪れました。',
     join: 'コミュニティに参加', translate: '翻訳に協力', pause: 'スクロールを停止',
     blog: '最近の開発から', all: '記事一覧',
-    sdk: '攻略記事に地図を埋め込む',
-    embed: 'SDKのデモでエリアと階層を選び、マーカーを追加してコードをコピー。地図とデータの更新は私たちにお任せください。',
+    sdk: 'サイトに OEM を組み込む',
+    embed: 'SDK で独自のマーカーを表示できます。地図データは私たちが更新します。',
     demo: 'SDKを試す', docs: 'APIリファレンス',
   },
   ko: {
@@ -87,8 +89,8 @@ const labels = {
     reach: '2026년에는 199개 국가와 지역에서 지도를 찾았고, 가장 붐빈 날에는 방문자가 2만 1천 명을 넘었어요.',
     join: '커뮤니티 참여', translate: '번역 참여', pause: '스크롤 일시 정지',
     blog: '최근 개발 이야기', all: '전체 글',
-    sdk: '공략에 지도 넣기',
-    embed: 'SDK 데모에서 지역과 층을 고르고 마커를 추가한 뒤 코드를 복사하세요. 지도와 데이터는 저희가 계속 업데이트합니다.',
+    sdk: '웹사이트에 OEM 연동하기',
+    embed: 'SDK로 나만의 마커를 표시하세요. 지도 데이터는 저희가 계속 업데이트합니다.',
     demo: 'SDK 체험', docs: 'API 문서',
   },
   ru: {
@@ -102,8 +104,8 @@ const labels = {
     reach: 'В 2026 году к нам заходили из 199 стран и регионов. В самый оживлённый день карту открыли более 21 тысячи посетителей.',
     join: 'Наше сообщество', translate: 'Помочь с переводом', pause: 'Остановить прокрутку',
     blog: 'Над чем мы работаем', all: 'Все статьи',
-    sdk: 'Карта для вашего гайда',
-    embed: 'В демоверсии SDK выберите регион и этаж, добавьте свои метки и скопируйте код. Мы берём на себя обновление карты и данных.',
+    sdk: 'Интеграция OEM на вашем сайте',
+    embed: 'Добавляйте свои метки с помощью SDK. Мы поддерживаем данные карты в актуальном состоянии.',
     demo: 'Попробовать SDK', docs: 'Справочник API',
   },
 };
@@ -174,8 +176,8 @@ export function Highlights({ lang }: { lang: keyof typeof labels }) {
           {/* Cloudflare, Jan 1–Dec 15 2026. Exclude T1. Peak daily uniques 21,186 on Jan 23. */}
           <p>{copy.reach}</p>
           <div className="home-links">
-            <Link href={localizePath('/community', lang)}>{copy.join} →</Link>
-            <a href="https://crowdin.com/project/oem">{copy.translate} ↗</a>
+            <Link href={localizePath('/community', lang)}>{copy.join}</Link>
+            <a href="https://crowdin.com/project/oem">{copy.translate}</a>
           </div>
         </div>
         <div className="voices">
@@ -201,7 +203,7 @@ export function Highlights({ lang }: { lang: keyof typeof labels }) {
       <section className="recent">
         <header>
           <Heading>{copy.blog}</Heading>
-          <Link href={localizePath('/blogs', lang)}>{copy.all} →</Link>
+          <Link href={localizePath('/blogs', lang)}>{copy.all}</Link>
         </header>
         {posts.map(({ page, date }) => {
           const preview = previews[page.slugs.at(-1) ?? ''];
@@ -223,27 +225,29 @@ export function Highlights({ lang }: { lang: keyof typeof labels }) {
         <div>
           <h2>{copy.sdk}</h2>
           <p>{copy.embed}</p>
-          <div className="install-line">
-            <span aria-hidden>$</span>
-            <code>npm install @opendfieldmap/sdk</code>
-          </div>
+          <Install lang={lang} />
           <div className="home-links">
-            <a href="https://sdk.opendfieldmap.org/demo/">{copy.demo} ↗</a>
-            <a href="https://github.com/Terra-Online/OEM-SDK/blob/HEAD/docs/api.md">{copy.docs} ↗</a>
+            <a href="https://sdk.opendfieldmap.org/demo/">{copy.demo}</a>
+            <a href="https://github.com/Terra-Online/OEM-SDK/blob/HEAD/docs/api.md">{copy.docs}</a>
           </div>
         </div>
         <img src="/home/sdk.webp" width="3024" height="1896" alt="" loading="lazy" />
       </section>
       <section className="home-social" aria-labelledby="social-heading">
-        <div className="social-night" aria-hidden>
-          {[9, 10].flatMap(y => [3, 4, 5, 6, 7, 8].map(x => (
-            <img key={`${x}_${y}`} src={`/home/night/${x}_${y}.webp`} width="500" height="500" loading="lazy" alt="" />
-          )))}
+        <div className="social-map" aria-hidden>
+          <div>
+            {[42, 43, 44, 45].flatMap(y => [12, 13, 14, 15, 16, 17, 18].map(x => (
+              <i key={`${x}_${y}`} style={{
+                '--day': `url(/home/city/light/${x}_${y}.webp)`,
+                '--night': `url(/home/city/night/${x}_${y}.webp)`,
+              } as CSSProperties} />
+            )))}
+          </div>
         </div>
         <h2 id="social-heading">{copy.social}</h2>
         <nav aria-labelledby="social-heading">
           {channels.map(({ label, url, icon }) => (
-            <a key={url} href={url} aria-label={label === 'Twitter' ? 'X (Twitter)' : undefined} target="_blank" rel="noopener noreferrer">
+            <a key={url} data-platform={label} href={url} aria-label={label === 'Twitter' ? 'X (Twitter)' : undefined} target="_blank" rel="noopener noreferrer">
               <span aria-hidden>{icon}</span>
               {label === 'Skland' && lang === 'zh-cn' ? '森空岛' : label}
             </a>
