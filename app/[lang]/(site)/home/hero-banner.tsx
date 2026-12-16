@@ -407,7 +407,7 @@ export function HeroBanner({ title, subtitle, open, github }: {
       {/* Touch and reduced-motion views use a static scrim instead of GPU-heavy blur layers. */}
       {effectsEnabled ? (
         <div className="hero-banner__progressive-blur" aria-hidden>
-          {Array.from({ length: 12 }, (_, step) => <span key={step} />)}
+          <span /><span /><span />
         </div>
       ) : <div className="hero-banner__scrim" />}
       <div className="hero-banner__text">
