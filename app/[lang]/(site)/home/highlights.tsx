@@ -111,7 +111,7 @@ const replies = [
 ];
 
 const previews: Record<string, string> = {
-  'update-26Nov-1': '26Nov/fig1',
+  'update-26Nov-1': '26Nov/fig2',
   'update-26Oct-1': '26Oct/fig1',
   'update-26Sept-2': '26Sept/fig3',
   'update-26Sept-1': '26Sept/fig2',
@@ -139,9 +139,9 @@ export function Highlights({ lang }: { lang: keyof typeof labels }) {
     .slice(0, 4);
 
   const images = {
-    satellite: '/home/satellite-en.jpg',
+    satellite: undefined,
     layer: `/blogs/announcements/26Nov/fig1${lang === 'zh-cn' ? '.zh-cn' : ''}.webp`,
-    intel: '/home/intel-en.jpg',
+    intel: `/blogs/announcements/26Sept/fig2${lang === 'zh-cn' ? '.zh-cn' : ''}.webp`,
   };
   const options = (['satellite', 'layer', 'intel'] as const).map(mode => {
     const [name, description] = copy[mode];

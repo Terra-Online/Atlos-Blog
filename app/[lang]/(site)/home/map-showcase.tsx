@@ -2,7 +2,22 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-type Option = { mode: string; image: string; name: string; description: string };
+type Option = { mode: string; image?: string; name: string; description: string };
+
+function Wuling() {
+  // The tile coordinates follow the original satellite grid, west to east.
+  return (
+    <div className="wuling">
+      {[3, 4, 5].flatMap(y => [9, 10, 11, 12, 13].map(x => (
+        <img key={`${x}_${y}`} src={`/home/wuling/${x}_${y}.webp`} width="500" height="500" loading="lazy" alt="" />
+      )))}
+    </div>
+  );
+}
+
+function SceneImage({ image }: { image?: string }) {
+  return image ? <img src={image} width="1920" height="1080" loading="lazy" alt="" /> : <Wuling />;
+}
 
 export function MapShowcase({ title, options }: { title: string; options: Option[] }) {
   const section = useRef<HTMLElement>(null);
@@ -51,40 +66,58 @@ export function MapShowcase({ title, options }: { title: string; options: Option
     };
   }, []);
 
-  const { mode, name, description } = options[current];
+  const { mode, name } = options[current];
   return (
     <section className="map-showcase" aria-label={title} ref={section} data-back={current < previous}>
-      <div className="map-views" aria-hidden>
-        {options.map(({ mode: item, image }, index) => (
-          <div
-            key={item}
-            className="map-scene" data-mode={item}
-            data-state={index === current ? 'current' : index === previous ? 'previous' : 'idle'}
-          >
-            <div className="map-ink"><img src={image} alt="" loading="lazy" /></div>
-            <img src={image} alt="" loading="lazy" />
-          </div>
-        ))}
-      </div>
       <div className="map-caption">
-        <a href={`https://${mode}.oem.re/`}>
-          <h2 key={mode}>{name} <span aria-hidden>↗</span></h2>
-          <p key={mode + '-description'}>{description}</p>
+        <div className="map-picker" role="group" aria-label={title}>
+          {options.map((item, index) => (
+            <button
+              type="button"
+              key={item.mode}
+              aria-pressed={current === index}
+              aria-label={item.name}
+              title={item.name}
+              onClick={() => {
+                manual.current = true;
+                select(index);
+              }}
+            >
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+                {index === 0 && <path d="M16 2v7m0 14v7M2 16h7m14 0h7M27 16a11 11 0 1 0-22 0 11 11 0 1 0 22 0M19 16a3 3 0 1 0-6 0 3 3 0 1 0 6 0" />}
+                {index === 1 && <path d="m2 10 14-7 14 7-14 7zM2 16l14 7 14-7M2 22l14 7 14-7" />}
+                {index === 2 && <path d="M5 3h16l6 6v20H5zM20 3v7h7M10 15h12M10 20h12M10 25h7" />}
+              </svg>
+            </button>
+          ))}
+        </div>
+        <a className="map-story" href={`https://${mode}.oem.re/`}>
+          {options.map((item, index) => (
+            <div key={item.mode} aria-hidden={current !== index}>
+              <h2>{item.name} <span aria-hidden>↗</span></h2>
+              <p>{item.description}</p>
+            </div>
+          ))}
         </a>
       </div>
-      <div className="map-picker" role="group" aria-label={title}>
-        {options.map(({ mode: item, image, name: label }, index) => (
-          <button
-            type="button"
-            key={item}
-            aria-pressed={current === index}
-            aria-label={label}
-            onClick={() => { manual.current = true; select(index); }}
-          >
-            <img src={image} alt="" loading="lazy" />
-          </button>
+      <a className="map-views" href={`https://${mode}.oem.re/`} aria-label={name}>
+        <svg width="0" height="0" aria-hidden>
+          <filter id="map-duotone" colorInterpolationFilters="sRGB">
+            <feComponentTransfer>
+              <feFuncG type="linear" slope="0.769" />
+              <feFuncB type="linear" slope="0.157" />
+            </feComponentTransfer>
+          </filter>
+        </svg>
+        {options.map((item, index) => (
+          <div key={item.mode} className="map-scene"
+            data-state={index === current ? 'current' : index === previous ? 'previous' : 'idle'}>
+            <div className="map-ink"><SceneImage image={item.image} /></div>
+            <div className="map-original"><SceneImage image={item.image} /></div>
+          </div>
         ))}
-      </div>
+        <img className="map-brand" src="/home/brand.png" width="1584" height="373" alt="Powered by Open Endfield Map" />
+      </a>
     </section>
   );
 }

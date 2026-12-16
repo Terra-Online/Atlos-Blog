@@ -4,11 +4,6 @@
   to { clip-path: inset(0); }
 }
 
-@keyframes map-copy {
-  from { transform: translateY(55%); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .map-showcase {
     --from: inset(0 0 0 100%);
@@ -16,41 +11,31 @@
   }
 
   .map-scene[data-state=current] {
-    &, .map-ink, > img {
+    &, .map-ink, > .map-original {
       animation: map-pass .58s cubic-bezier(.65, 0, .2, 1) backwards;
     }
     .map-ink { animation-delay: .07s; }
-    > img { animation-delay: .17s; }
+    > .map-original { animation-delay: .17s; }
   }
 
-  .map-picker button::after { transition: transform .4s ease; }
-  .map-caption h2 { animation: map-copy .4s ease-out backwards; }
-  .map-caption p { animation: map-copy .42s .1s ease-out backwards; }
+  .map-picker::after { transition: translate .45s cubic-bezier(.65, 0, .2, 1); }
+  .map-picker button { transition: color .24s; }
+
+  // Clear the old caption before the new one appears in the same space.
+  .map-story > div {
+    transition: opacity .15s ease-out, visibility 0s .15s;
+    &[aria-hidden=false] { transition: opacity .26s ease-in .15s, visibility 0s .15s; }
+  }
+}
+
+@keyframes home-curtain {
+  from { mask-position: 0 100%; }
+  to { mask-position: 0 0; }
 }
 
 @keyframes home-rise {
   from { opacity: .08; transform: translateY(2.5rem); }
   to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes home-unfold {
-  from { clip-path: inset(10% 8% round 2rem); transform: scale(.94); }
-  to { clip-path: inset(0 round 1rem); transform: scale(1); }
-}
-
-@keyframes home-zoom {
-  from { scale: 1; }
-  to { scale: 1.16; }
-}
-
-@keyframes home-depth {
-  from { transform: perspective(90rem) rotateX(14deg) translateY(8%) scale(.9); }
-  to { transform: perspective(90rem) rotateX(0deg) translateY(0) scale(1); }
-}
-
-@keyframes map-pan {
-  from { translate: 0 0; }
-  to { translate: 0 -4%; }
 }
 
 @keyframes home-drift {
@@ -71,22 +56,6 @@
 @supports (animation-timeline: view()) and (animation-range: entry 0% entry 100%) {
   @media screen and (prefers-reduced-motion: no-preference) {
     .home-page {
-      .hero-banner {
-        view-timeline-name: --hero;
-      }
-      .hero-banner__image {
-        animation: home-zoom linear both;
-        animation-timeline: --hero;
-        animation-range: exit 0% exit 100%;
-      }
-
-      .map-showcase { view-timeline-name: --pan; }
-      .map-views {
-        height: 105%;
-        animation: map-pan linear both;
-        animation-timeline: --pan;
-      }
-
       .reach {
         view-timeline-name: --section;
       }
@@ -118,16 +87,12 @@
         animation-range: entry 0% cover 28%;
       }
 
-      .map-showcase, .recent > a:first-of-type img {
-        animation: home-unfold linear both;
+      .recent > a:first-of-type img, .home-sdk > img {
+        mask-image: linear-gradient(black 42%, transparent 55%);
+        mask-size: 100% 250%;
+        animation: home-curtain linear both;
         animation-timeline: view();
-        animation-range: entry 0% entry 90%;
-      }
-
-      .home-sdk > img {
-        animation: home-depth linear both;
-        animation-timeline: view();
-        animation-range: entry 0% entry 90%;
+        animation-range: entry 0% entry 85%;
       }
 
       // The final links can stop near the viewport edge at the end of the page.
