@@ -191,16 +191,16 @@
     padding: .6rem;
     img { width: 100%; }
   }
-  &:has(input:checked) .voices-track { animation-play-state: paused; }
+
 }
 
 .voices-window {
   overflow: hidden;
   height: clamp(21rem, 34vw, 32rem);
-  mask-image: linear-gradient(transparent, black 15% 85%, transparent);
+  mask-image: linear-gradient(transparent, #0002 4%, #000b 11%, black 19% 81%, #000b 89%, #0002 96%, transparent);
 }
 .voices-track {
-  animation: reply-scroll 140s linear infinite;
+  animation: reply-scroll 180s linear infinite paused;
   > div {
     display: grid;
     gap: .8rem;
@@ -212,7 +212,7 @@
 }
 
 @mixin static-replies {
-  .voices-window { overflow-y: auto; mask-image: none; }
+  .voices-window { overflow-y: auto; mask-image: none; scroll-behavior: auto; }
   .voices-track { animation: none; }
   .voices-track > div[aria-hidden=true] { display: none; }
 }

@@ -1,0 +1,108 @@
+.map-history {
+  --gold: #b58437;
+  --sand: #937754;
+  --rail: hsl(var(--fd-foreground) / .16);
+  --panel: min(23rem, 100%);
+  width: 100%;
+  &::after { content: ''; display: block; height: var(--travel, 0px); }
+  > div {
+    position: sticky;
+    top: calc(50svh - 9rem);
+    padding-block: 1rem;
+  }
+  ol {
+    display: flex;
+    overflow-x: auto;
+    scroll-behavior: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--rail) transparent;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    background: linear-gradient(90deg, var(--sand), var(--gold) var(--head, 100%), var(--rail) var(--head, 100%)) left center / 100% 4px no-repeat local;
+    mask-image: linear-gradient(90deg, transparent, black 2% 97%, transparent);
+  }
+  li {
+    position: relative;
+    flex: 0 0 var(--panel);
+    aspect-ratio: 368 / 300;
+  }
+  strong {
+    position: absolute;
+    left: 4%;
+    top: 50%;
+    translate: 0 -50%;
+    padding: .15rem .55rem;
+    background: hsl(var(--fd-background));
+    font: 1.25rem/1.05 var(--oem-code-font);
+    display: grid;
+    gap: .1rem;
+    z-index: 1;
+  }
+  a { display: contents; --progress: 1; }
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    pointer-events: none;
+    color: color-mix(in oklab, var(--gold), var(--sand) calc(var(--progress, 1) * 100%));
+  }
+  [data-fork=true] svg {
+    color: color-mix(in oklab, var(--sand), var(--gold) calc(var(--progress, 1) * 100%));
+  }
+  svg, svg * { transition: none; }
+  path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: calc(1 - var(--progress));
+    opacity: min(1, calc(var(--progress) * 15));
+  }
+  a span {
+    position: absolute;
+    white-space: nowrap;
+    opacity: clamp(0, calc((var(--progress) - .06) * 4), 1);
+    display: flex;
+    align-items: baseline;
+    gap: .55rem;
+    font-size: 1.05rem;
+    font-weight: 550;
+    line-height: 1.2;
+    padding-block: .5rem;
+    letter-spacing: -.025em;
+  }
+  a:nth-of-type(-n+2) span { translate: 0 -100%; }
+  a:nth-of-type(1) span { translate: -28% -100%; }
+  a:nth-of-type(4):not([data-fork=true]) span { translate: -25% 0; }
+  a:nth-of-type(2) span, a:nth-of-type(3) span { font-size: .98rem; }
+  a:nth-of-type(2) span, a:nth-of-type(3):not([data-fork=true]) span {
+    flex-direction: column;
+    gap: .14rem;
+  }
+  a:nth-of-type(3):not([data-fork=true]) time { order: 1; }
+  a[data-fork=true] span {
+    translate: -100% 0;
+    opacity: clamp(0, calc((var(--progress) - .48) * 3), 1);
+  }
+  time {
+    font: .88rem/1 var(--oem-code-font);
+    letter-spacing: normal;
+    color: hsl(var(--fd-muted-foreground));
+  }
+  a:is(:hover, :focus-visible) time { color: var(--gold); }
+  a:focus-visible span { opacity: 1; outline: 2px solid currentColor; }
+}
+.dark .map-history {
+  --gold: #f1c478;
+  --sand: #c9bfa7;
+}
+.map-history.is-pinned ol { overflow-x: hidden; }
+@media (max-width: 26rem) {
+  .map-history {
+    a:nth-of-type(n) span { font-size: 3.65vw; gap: .35rem; }
+    time { font-size: 3vw; }
+    strong { font-size: 1rem; }
+  }
+}

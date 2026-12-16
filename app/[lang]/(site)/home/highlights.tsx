@@ -4,6 +4,8 @@ import { socialLinkItems } from '@/app/components/shared';
 import { localizePath, postDate } from '@/lib/i18n';
 import { blogSource } from '@/lib/source';
 import { MapShowcase } from './map-showcase';
+import { Timeline } from './timeline';
+import { Voices } from './voices';
 import { Install } from './install';
 import './highlights.scss';
 import './motion.scss';
@@ -195,26 +197,21 @@ export function Highlights({ lang }: { lang: keyof typeof labels }) {
             <a href="https://crowdin.com/project/oem">{copy.translate}</a>
           </div>
         </div>
-        <div className="voices">
-          <label>
-            <input type="checkbox" aria-label={copy.pause} />
-            <span aria-hidden />
-          </label>
-          <div className="voices-window">
-            <div className="voices-track">
-              {[false, true].map(duplicate => (
-                <div key={String(duplicate)} aria-hidden={duplicate}>
-                  {replies.map(([platform, file, url, quote, width, height]) => (
-                    <a key={file} data-platform={platform} href={url} tabIndex={duplicate ? -1 : 0}>
-                      <img src={`/home/${file}`} alt={`${platform} · ${quote}`} width={width} height={height} loading="lazy" />
-                    </a>
-                  ))}
-                </div>
-              ))}
-            </div>
+        <Voices pause={copy.pause}>
+          <div className="voices-track">
+            {[false, true].map(duplicate => (
+              <div key={String(duplicate)} aria-hidden={duplicate}>
+                {replies.map(([platform, file, url, quote, width, height]) => (
+                  <a key={file} data-platform={platform} href={url} tabIndex={duplicate ? -1 : 0}>
+                    <img src={`/home/${file}`} alt={`${platform} · ${quote}`} width={width} height={height} loading="lazy" />
+                  </a>
+                ))}
+              </div>
+            ))}
           </div>
-        </div>
+        </Voices>
       </section>
+      <Timeline lang={lang} />
       <section className="recent">
         <header>
           <Heading>{copy.blog}</Heading>
