@@ -171,6 +171,16 @@
   background-color: var(--pill-bg);
   box-shadow: 0 0 3px 0px hsl(0deg 0% 20% / 60%);
 
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: currentColor;
+    mask: url('/ui/bg.webp') center / cover no-repeat;
+    pointer-events: none;
+  }
+
   &:hover {
     background-color: var(--pill-bg-hovered, var(--pill-bg));
     box-shadow: 0 0 4px 0px hsl(0deg 0% 20% / 70%);
