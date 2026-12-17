@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { postDate } from '@/lib/i18n';
 import './timeline.scss';
 
 const headings = {
@@ -79,7 +80,7 @@ const releases: { version: string; start: string; events: Milestone[] }[] = [
   { version: '1.3', start: '2026-06-05', events: [
     { date: '2026-06-05', hash: 'f25fd636675b478d8be963ff906a23c90f869ce2', fork: false, behind: '/blogs/announcements/26June/fig2.webp', shot: '/blogs/announcements/26June/fig3.webp', names: ["Progress sync","进度同步","進度同步","進捗の同期","진행도 동기화","Синхронизация"] },
     { date: '2026-06-14', hash: '0439e29c554d9feb5d3c21794c223f7d00c8874e', fork: false, shot: '/blogs/announcements/26July/fig3.webp', names: ["Multi-image upload","多图上传","多圖上傳","複数画像の投稿","여러 이미지 업로드","Пакетная загрузка"] },
-    { date: '2026-06-21', hash: 'a85b70bbd10cfeb274626139b39e900a31e7d298', fork: false, behind: '/home/history/point-preview-hub.jpg', extra: '/home/history/point-preview-cn.jpg', shot: '/home/history/point-preview.jpg', names: ["Link previews","点位链接预览","點位連結預覽","リンクプレビュー","링크 미리보기","Превью ссылок"] },
+    { date: '2026-06-21', hash: 'a85b70bbd10cfeb274626139b39e900a31e7d298', fork: false, behind: '/home/history/point-preview-hub.jpg', extra: '/home/history/point-preview-north.jpg', shot: '/home/history/point-preview-snow.jpg', names: ["Link previews","点位链接预览","點位連結預覽","リンクプレビュー","링크 미리보기","Превью ссылок"] },
     { date: '2026-07-01', hash: '74c1f217d3ef61f48fbb91ff51dfa1530be15602', fork: false, shot: '/blogs/announcements/26July/fig2.webp', names: ["Top comment previews","热门评论预览","熱門留言預覽","人気コメントのプレビュー","인기 댓글 미리보기","Популярные комментарии"] },
   ] },
   { version: '1.4', start: '2026-07-16', events: [
@@ -459,7 +460,9 @@ export function Timeline({ lang }: { lang: keyof typeof headings }) {
             <li key={version} style={{ flexBasis: width }}>
               <div className="version">
                 <strong>{version.startsWith('CBT') ? version : 'v' + version}</strong>
-                <time dateTime={start}>{start.replaceAll('-', '.')}</time>
+                <time dateTime={start}>{start.length === 7
+                  ? new Date(start).toLocaleDateString(lang, { month: 'short', year: 'numeric', timeZone: 'UTC' })
+                  : postDate(start, lang)?.label}</time>
               </div>
               {index >= 2 && photo(`/home/history/${version}.webp`, `Arknights: Endfield v${version}`, artAbove, 'key-art')}
               {branches.map(({ names, date, hash, fork, site, shot, behind, extra, offset, repo = 'Atlos', x, height, upper, path }) => {
@@ -472,7 +475,7 @@ export function Timeline({ lang }: { lang: keyof typeof headings }) {
                     <span>
                       <a href={site || `${github}/commit/${hash}`}>{names[language]}</a>
                       <time dateTime={date}>
-                        <a title={hash.slice(0, 8)} href={`${github}/commit/${hash}`}>{date.slice(5).replace('-', '.')}</a>
+                        <a title={hash.slice(0, 8)} href={`${github}/commit/${hash}`}>{postDate(date, lang)?.label}</a>
                         {(fork || site) && <a className="repo" href={github} aria-label={`${repo} on GitHub`} />}
                       </time>
                       {site && <a className="site" href={site}>{site}</a>}

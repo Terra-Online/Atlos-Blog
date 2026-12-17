@@ -206,7 +206,10 @@
     time { grid-row: 3; }
   }
   time {
-    font: .88rem/1 var(--oem-code-font);
+    font-size: .875rem;
+    font-weight: 400;
+    line-height: 1.25;
+    white-space: nowrap;
     color: hsl(var(--fd-muted-foreground));
   }
   [data-path] {
