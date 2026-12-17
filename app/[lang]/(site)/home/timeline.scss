@@ -1,30 +1,104 @@
 .map-history {
-  --gold: #b58437;
-  --sand: #937754;
-  --rail: hsl(var(--fd-foreground) / .16);
-  width: 100%;
+  --ink: #000;
+  --gold: #e95835;
+  --sand: #e8a200;
+  width: 100vw;
+  --height: clamp(480px, 81svh, 730px);
+  --photo-height: clamp(78px, calc(var(--height) / 2 - 205px), 155px);
+  --shadow: 0 10px 20px -9px rgb(0 0 0 / 18%), 0 20px 42px -15px rgb(0 0 0 / 24%);
+  canvas {
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    width: 100%;
+    height: 200px;
+    pointer-events: none;
+  }
   &::after { content: ''; display: block; height: var(--travel, 0px); }
   > div {
+    display: flow-root;
     position: sticky;
-    top: calc(50svh - 9rem);
-    padding-block: 1rem;
+    top: calc((100svh - var(--height)) / 2 + 20px);
   }
   ol {
     display: flex;
     overflow-x: auto;
     scroll-behavior: auto;
-    scrollbar-width: thin;
-    scrollbar-color: var(--rail) transparent;
     list-style: none;
-    padding: 0;
-    margin: 0;
-    background: linear-gradient(90deg, var(--sand), var(--gold) var(--head, 100%), var(--rail) var(--head, 100%)) left center / 100% 4px no-repeat local;
-    mask-image: linear-gradient(90deg, transparent, black 2% 97%, transparent);
+    padding: 70px 0;
+    margin: -70px 0;
+    position: relative;
+    &::after { content: ''; flex: 0 0 calc(100% / 3); }
   }
   li {
     position: relative;
     flex-shrink: 0;
-    height: 300px;
+    &:first-child { margin-left: min(14vw, 225px); }
+    height: var(--height);
+  }
+  img {
+    --tilt: -2.5deg;
+    position: absolute;
+    left: 128px;
+    bottom: calc(50% + 178px);
+    width: auto;
+    height: auto;
+    max-width: 250px;
+    max-height: var(--photo-height);
+    border-radius: clamp(14px, 1.6vw, 23px);
+    corner-shape: squircle;
+    box-shadow: var(--shadow);
+    translate: -50% 0;
+    rotate: var(--tilt);
+    pointer-events: none;
+    &[data-above=false] {
+      --tilt: 2.5deg;
+      bottom: auto;
+      top: calc(50% + 178px);
+    }
+  }
+  .snapshot {
+    --reveal: clamp(0, (var(--progress) - .22) * 2.5, 1);
+    max-width: 236px;
+    bottom: 178px;
+    &[data-above=false] { top: 178px; bottom: auto; }
+  }
+  [data-fork=true] .snapshot { --reveal: clamp(0, (var(--progress) - .58) * 2.5, 1); }
+  li:nth-child(odd) .key-art { --tilt: 3.5deg; }
+  li:nth-child(even) .key-art { --tilt: -4deg; }
+  li:nth-child(3n) .key-art { --tilt: 1deg; }
+  :where([data-path]:nth-of-type(3n)) img.snapshot { --tilt: 4deg; }
+  :where([data-path]:nth-of-type(3n + 1)) img.snapshot { --tilt: -4.5deg; }
+  :where(li:nth-child(even) [data-path]:nth-of-type(even)) img.snapshot { --tilt: 2deg; }
+  [data-path] .snapshot.behind {
+    --tilt: -8deg;
+    --reveal: clamp(0, (var(--progress) - .12) * 3, 1);
+    max-width: 200px;
+    margin-block: 16px;
+  }
+  [data-path] .behind + .snapshot {
+    --tilt: 4deg;
+    --reveal: clamp(0, (var(--progress) - .34) * 2.5, 1);
+    max-width: 206px;
+  }
+  li:nth-child(even) [data-path] {
+    .snapshot.behind { --tilt: 7deg; margin-left: 54px; }
+    .behind + .snapshot { --tilt: -3deg; margin-left: -42px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .version, img {
+      opacity: var(--reveal, 1);
+      --remaining: calc(1 - var(--reveal, 1));
+      transform: translate(calc(32px * var(--remaining)), calc(var(--rise, 10px) * var(--remaining)))
+        rotate(calc(var(--turn, 0deg) * var(--remaining)));
+    }
+    img { --turn: -10deg; --rise: 24px; }
+    img[data-above=false] { --turn: 10deg; --rise: -24px; }
+    li:nth-child(even) img.behind { --turn: -12deg; }
+    img.behind {
+      --turn: 12deg;
+      transform-origin: 80% 50%;
+    }
   }
   .version {
     position: absolute;
@@ -36,44 +110,20 @@
     grid-template-rows: 24px 24px 24px;
     align-items: center;
     strong { font: 1.35rem/1 var(--oem-code-font); }
-    &::before {
-      content: '';
-      grid-row: 2;
-      justify-self: center;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--gold);
-    }
+    time { grid-row: 3; }
   }
   time {
     font: .88rem/1 var(--oem-code-font);
     color: hsl(var(--fd-muted-foreground));
   }
-  a {
+  [data-path] {
     --progress: 1;
     position: absolute;
     top: 50%;
     pointer-events: none;
     color: hsl(var(--fd-foreground));
   }
-  svg {
-    width: 100%;
-    display: block;
-    overflow: visible;
-    color: color-mix(in oklab, var(--gold), var(--sand) calc(var(--progress) * 100%));
-  }
-  svg, path { transition: none; }
-  path {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 3.5;
-    stroke-linecap: round;
-    stroke-dasharray: 1;
-    stroke-dashoffset: calc(1 - var(--progress));
-    opacity: min(1, calc(var(--progress) * 15));
-  }
-  a span {
+  [data-path] span {
     position: absolute;
     top: 100%;
     left: 0;
@@ -81,8 +131,8 @@
     display: grid;
     width: max-content;
     max-width: 230px;
-    gap: 5px;
-    padding: 9px 0;
+    gap: 6px;
+    padding: 15px 0 0;
     font-size: 1rem;
     font-weight: 550;
     line-height: 1.16;
@@ -92,12 +142,10 @@
   [data-upper=true] {
     top: auto;
     bottom: 50%;
-    svg { transform: scaleY(-1); }
-    span { top: auto; bottom: 100%; }
+    span { top: auto; bottom: 100%; padding: 0 0 15px; }
     time { order: -1; }
   }
   [data-fork=true] {
-    svg { color: color-mix(in oklab, var(--sand), var(--gold) calc(var(--progress) * 100%)); }
     span {
       left: auto;
       right: 0;
@@ -105,11 +153,21 @@
       opacity: clamp(0, calc((var(--progress) - .52) * 3), 1);
     }
   }
-  a:is(:hover, :focus-visible) time { color: var(--gold); }
-  a:focus-visible span { opacity: 1; outline: 2px solid currentColor; }
+  a { text-decoration: none; }
+  a:is(:hover, :focus-visible) { color: var(--gold); }
+  span time { display: flex; align-items: center; gap: .65rem; }
+  .site {
+    font: .84rem/1.1 var(--oem-code-font);
+    color: hsl(var(--fd-muted-foreground));
+  }
+  [data-fork=true] time { justify-content: flex-end; }
+  .repo { width: 1rem; height: 1rem; background: currentColor; mask: url(/ui/gh.svg) center / contain no-repeat; }
+  span:focus-within { opacity: 1; }
 }
 .dark .map-history {
-  --gold: #ebc88a;
-  --sand: #c9bfa7;
+  --ink: #fff;
+  --shadow: 0 8px 22px -5px rgb(0 0 0 / 56%), 0 22px 48px -14px rgb(0 0 0 / 78%);
+  --gold: #ff754b;
+  --sand: #ffc428;
 }
 .map-history.is-pinned ol { overflow-x: hidden; }
