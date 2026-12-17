@@ -4,11 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { PillButton } from "./pill-button";
 
 const IMAGES = [
-  "/home/bg/bg5.webp",
   "/home/bg/bg1.webp",
   "/home/bg/bg2.webp",
   "/home/bg/bg3.webp",
   "/home/bg/bg4.webp",
+  "/home/bg/bg5.webp",
   "/home/bg/bg6.webp",
 ];
 
@@ -18,14 +18,12 @@ export function HeroBanner({ title, subtitle, open, github }: {
   title: string; subtitle: string; open: string; github: string;
 }) {
   const outerRef = useRef<HTMLDivElement>(null);
-  const layerRef = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
   const [incoming, setIncoming] = useState<number | null>(null);
 
   useEffect(() => {
     const outer = outerRef.current;
-    const layer = layerRef.current;
-    if (!outer || !layer) return;
+    if (!outer) return;
     const query = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
     let visible = false;
     let active = false;
@@ -46,7 +44,7 @@ export function HeroBanner({ title, subtitle, open, github }: {
       if (request === version) setIncoming(next);
     };
 
-    const reset = () => { layer.style.removeProperty('--parallax'); };
+    const reset = () => { outer.style.removeProperty('--parallax'); };
     const exit = (event: PointerEvent) => {
       if (!event.relatedTarget) reset();
     };
@@ -60,7 +58,7 @@ export function HeroBanner({ title, subtitle, open, github }: {
       }
       const x = (rect.left + rect.width / 2 - event.clientX) * .05;
       const y = (rect.top + rect.height / 2 - event.clientY) * .05;
-      layer.style.setProperty('--parallax', `translate3d(${x}px, ${y}px, 0)`);
+      outer.style.setProperty('--parallax', `translate3d(${x}px, ${y}px, 0)`);
     };
     const stop = () => {
       version++;
@@ -109,43 +107,43 @@ export function HeroBanner({ title, subtitle, open, github }: {
 
   return (
     <div className="hero-banner" ref={outerRef}>
-      <div className="hero-banner__layer" ref={layerRef} aria-hidden>
-        {[current, incoming].map(index => index === null ? null : (
-          <div
-            key={index}
-            className="hero-banner__image"
-            data-incoming={index === incoming || undefined}
-            data-deep-shadow={index === 3 || index === 4 || undefined}
-            style={{ backgroundImage: `url('${IMAGES[index]}')` }}
-            onAnimationEnd={event => {
-              if (index !== incoming || event.animationName !== 'hero-crossfade') return;
-              setCurrent(index);
-              setIncoming(null);
-            }}
-          />
-        ))}
-      </div>
-      <div className="hero-banner__text">
-        <h1 className="hero-banner__title">{title}</h1>
-        <p className="hero-banner__subtitle">{subtitle}</p>
-          <div className="hero-banner__cta">
-            <PillButton
-              href="https://opendfieldmap.org/"
-              label={open}
-              iconMask="/ui/forward.svg"
-              backgroundColor="#FFC428"
-              backgroundColorHovered="#FFAD28"
-              color="#333"
-            />
-            <PillButton
-              href="https://github.com/Terra-Online/Atlos"
-              label={github}
-              iconMask="/ui/gh.svg"
-              backgroundColor="#222"
-              mixBlendMode="luminosity"
-              color="#F2F2EB"
-            />
+      {[current, incoming].map(index => index === null ? null : (
+        <div
+          key={index}
+          className="hero-banner__slide"
+          data-scene={index + 1}
+          data-incoming={index === incoming || undefined}
+          aria-hidden={index === incoming || undefined}
+          onAnimationEnd={event => {
+            if (index !== incoming || event.animationName !== 'hero-crossfade') return;
+            setCurrent(index);
+            setIncoming(null);
+          }}
+        >
+          <div className="hero-banner__layer" aria-hidden>
+            <div className="hero-banner__image" style={{ backgroundImage: `url('${IMAGES[index]}')` }} />
+          </div>
+          <h1 className="hero-banner__title">{title}</h1>
+          <p className="hero-banner__subtitle">{subtitle}</p>
         </div>
+      ))}
+      <div className="hero-banner__cta">
+        <PillButton
+          href="https://opendfieldmap.org/"
+          label={open}
+          iconMask="/ui/forward.svg"
+          backgroundColor="#FFC428"
+          backgroundColorHovered="#FFAD28"
+          color="#333"
+        />
+        <PillButton
+          href="https://github.com/Terra-Online/Atlos"
+          label={github}
+          iconMask="/ui/gh.svg"
+          backgroundColor="#222"
+          mixBlendMode="luminosity"
+          color="#F2F2EB"
+        />
       </div>
     </div>
   );

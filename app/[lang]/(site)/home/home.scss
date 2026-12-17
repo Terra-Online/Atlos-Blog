@@ -28,8 +28,9 @@ html:has(.home-page), body:has(.home-page), .home-page * {
 }
 
 .hero-banner {
-  isolation: isolate;
+  --gutter: clamp(1.5rem, 4vw, 3rem);
   min-height: 26rem;
+  grid-template-rows: 1fr auto auto;
   display: grid;
   position: relative;
   overflow: hidden;
@@ -38,7 +39,46 @@ html:has(.home-page), body:has(.home-page), .home-page * {
   user-select: none;
 }
 
+.hero-banner__slide {
+  grid-area: 1 / 1 / 4 / 2;
+  display: grid;
+  grid-template-rows: subgrid;
+  padding-inline: var(--gutter);
+  position: relative;
+  isolation: isolate;
+  pointer-events: none;
+
+  --title-color: #333;
+  --title-mode: luminosity;
+  --subtitle-color: #216364;
+  --subtitle-mode: darken;
+  @supports (mix-blend-mode: plus-darker) { --subtitle-mode: plus-darker; }
+
+  &[data-scene='3'] {
+    --focus-tone: contrast(.68) brightness(1.08);
+    --title-color: #855b2f;
+    --title-mode: difference;
+    --subtitle-color: #e5390e;
+    --subtitle-mode: color-burn;
+  }
+  &[data-scene='4'] {
+    --title-color: #223c3a;
+    --title-mode: color-burn;
+  }
+  &[data-scene='5'] {
+    --focus-tone: contrast(.78) brightness(1.07);
+    --title-mode: color-burn;
+    --subtitle-color: #0d4a4b;
+    --subtitle-mode: color-burn;
+  }
+  // Keep the dark terrain crossing the copy legible within the defocused area.
+  &:is([data-scene='2'], [data-scene='4'], [data-scene='6']) {
+    --focus-tone: contrast(.52) brightness(1.12);
+  }
+}
+
 .hero-banner__layer {
+  z-index: -1;
   position: absolute;
   pointer-events: none;
   inset: -2.5%;
@@ -66,12 +106,8 @@ html:has(.home-page), body:has(.home-page), .home-page * {
     transition-duration: .24s;
   }
 
-  .hero-banner__image[data-incoming] { animation: hero-crossfade 7.5s linear both; }
-}
-
-// Blur static layers so the pointer only moves the composite.
-@media (min-width: 52rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .hero-banner { --title-blend: color-burn; }
+  // Filter static copies once. Pointer movement translates the composite, so
+  // the blurred area never has to resample the backdrop behind the headline.
   .hero-banner__image {
     &::before, &::after {
       content: '';
@@ -80,18 +116,18 @@ html:has(.home-page), body:has(.home-page), .home-page * {
       background: inherit;
     }
     &::before {
-      filter: blur(7px) contrast(var(--map-contrast, .73)) brightness(1.08);
-      mask-image: linear-gradient(90deg, black 42%, #000e 47%, #0007 54%, #0001 61%, transparent 64%);
+      filter: blur(6px) var(--focus-tone, contrast(1));
+      mask-image: linear-gradient(90deg, black 43%, #000e 48%, #0006 55%, transparent 63%);
     }
     &::after {
-      filter: blur(clamp(10px, 1.1vw, 17px)) contrast(var(--map-contrast, .73)) brightness(1.08);
-      mask-image: linear-gradient(90deg, black 20%, #000e 32%, #0008 42%, #0002 49%, transparent 55%);
+      filter: blur(clamp(10px, 1.1vw, 17px)) var(--focus-tone, contrast(1));
+      mask-image: linear-gradient(90deg, black 21%, #000e 33%, #0008 43%, transparent 54%);
     }
-    &[data-deep-shadow] { --map-contrast: .46; }
   }
+  .hero-banner__slide[data-incoming] { animation: hero-crossfade 7.5s linear both; }
 }
 
-@media (width < 52rem), (hover: none), (pointer: coarse), (pointer: none), (prefers-reduced-motion: reduce) {
+@media (hover: none), (pointer: coarse), (pointer: none), (prefers-reduced-motion: reduce) {
   .hero-banner__layer::after {
     content: '';
     position: absolute;
@@ -100,26 +136,17 @@ html:has(.home-page), body:has(.home-page), .home-page * {
   }
 }
 
-.hero-banner__text {
-  position: relative;
-  min-height: inherit;
-  pointer-events: none;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: flex-start;
-  padding: clamp(1.5rem, 4vw, 3rem);
-  padding-bottom: clamp(2rem, 8svh, 6rem);
-  gap: 0.75rem;
-}
-
 .hero-banner__title, .hero-banner__subtitle {
+  position: relative;
+  justify-self: start;
   text-wrap: balance;
 }
 
 .hero-banner__title {
-  color: #283033;
-  mix-blend-mode: var(--title-blend, multiply);
+  color: var(--title-color);
+  mix-blend-mode: var(--title-mode);
+  align-self: end;
+  padding-top: var(--gutter);
   margin: 0;
   font-size: clamp(2.25rem, 4.35vw, 4.35rem);
   font-weight: 700;
@@ -131,17 +158,18 @@ html:has(.home-page), body:has(.home-page), .home-page * {
   margin: 0;
   font-size: clamp(1.125rem, 2vw, 1.75rem);
   font-weight: 600;
-  color: #007c80;
-  mix-blend-mode: multiply;
-  @supports (mix-blend-mode: plus-darker) {
-    color: #00959a;
-    mix-blend-mode: plus-darker;
-  }
+  margin-top: .75rem;
+  color: var(--subtitle-color);
+  mix-blend-mode: var(--subtitle-mode);
   line-height: 1.2;
   letter-spacing: -0.01em;
 }
 
 .hero-banner__cta {
+  grid-area: 3 / 1;
+  position: relative;
+  margin-inline: var(--gutter);
+  margin-bottom: clamp(2rem, 8svh, 6rem);
   display: flex;
   flex-wrap: wrap;
   margin-top: clamp(2rem, 8svh, 6rem);
@@ -149,27 +177,18 @@ html:has(.home-page), body:has(.home-page), .home-page * {
 }
 
 @media (min-width: 52rem) {
-  .hero-banner__text {
-    display: grid;
-    grid-template-rows: 47% 16% 37%;
-    align-items: center;
-    justify-content: stretch;
-    justify-items: start;
-    padding: 0 3.9%;
-    gap: 0;
+  .hero-banner {
+    --gutter: 4.5%;
+    grid-template-rows: 48% 16% 36%;
   }
   .hero-banner__title {
-    align-self: end;
-    font-size: clamp(2.5rem, 3.8vw, 4rem);
+    padding-top: 0;
+    font-size: clamp(2.5rem, 4vw, 4rem);
     font-weight: 600;
     letter-spacing: -.035em;
   }
-  .hero-banner__subtitle {
-    font-size: clamp(1.25rem, 2.08vw, 2.1rem);
-    font-weight: 500;
-    letter-spacing: -.025em;
-  }
-  .hero-banner__cta { margin-top: 0; gap: 1.25rem; }
+  .hero-banner__subtitle { margin-top: 0; align-self: center; font-size: clamp(1.25rem, 2.2vw, 2.2rem); }
+  .hero-banner__cta { margin-block: 0; align-self: center; }
 }
 
 .pill-button {
@@ -184,9 +203,9 @@ html:has(.home-page), body:has(.home-page), .home-page * {
   justify-content: center;
   position: relative;
   gap: 0.75rem;
-  min-height: clamp(3.3rem, 4.2vw, 4rem);
+  min-height: 3.3rem;
   padding: 0.65rem 1.25rem;
-  border-radius: 2rem;
+  border-radius: 1.65rem;
   text-decoration: none;
   pointer-events: auto;
   user-select: none;
@@ -231,7 +250,7 @@ html:has(.home-page), body:has(.home-page), .home-page * {
   z-index: 2;
 }
 .pill-button__label {
-  font-size: clamp(1.25rem, 1.52vw, 1.5rem);
+  font-size: 20px;
   line-height: 1;
   font-weight: 600;
   letter-spacing: .2px;
@@ -268,7 +287,7 @@ html:has(.home-page), body:has(.home-page), .home-page * {
     flex-direction: column;
     margin-top: 1.5rem;
     gap: .75rem;
-    width: min(100%, 20rem);
+    width: min(100% - 2 * var(--gutter), 20rem);
   }
 
   .pill-button__label {
