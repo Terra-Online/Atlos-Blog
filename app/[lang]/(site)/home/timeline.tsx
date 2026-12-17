@@ -115,14 +115,17 @@ const layout = releases.map(({ events, ...release }, group) => {
   // Reserve room for the key visual opposite the first product shot.
   const artAbove = events.findIndex(event => event.shot) % 2 !== 0;
   const available = [0, 0];
-  if (group >= 2) available[artAbove ? 0 : 1] = 405;
+  if (group >= 2) available[artAbove ? 0 : 1] = 390;
   const branches = events.map((event, index) => {
     const lane = index % 2;
     const offset = event.fork ? 96 : 68;
     if (group >= 2 && (lane === 0) === artAbove) cursor = Math.max(cursor, 290);
     if (event.shot) {
-      cursor = Math.max(cursor, available[lane] - offset);
-      available[lane] = cursor + offset + (event.behind ? 340 : 278);
+      // A fork's label ends on the right, while a merge starts on the left.
+      // Reserve for short translations as well as for the wider photo stacks.
+      const inset = event.behind ? 34 : event.fork ? 78 : 18;
+      cursor = Math.max(cursor, available[lane] - inset);
+      available[lane] = cursor + (event.behind ? 380 : event.fork ? 412 : 342);
     }
     const x = cursor;
     const upper = index % 2 === 0;
@@ -136,7 +139,7 @@ const layout = releases.map(({ events, ...release }, group) => {
     cursor += next && event.fork !== next.fork ? branchWidth + 12 : 118;
     return { ...event, offset, x, upper, height, path };
   });
-  return { ...release, artAbove, branches, width: Math.max(cursor + 114, ...available.map(x => x - 124)) };
+  return { ...release, artAbove, branches, width: Math.max(cursor + 114, ...available.map(x => x - 104)) };
 });
 
 export function Timeline({ lang }: { lang: keyof typeof headings }) {
@@ -337,6 +340,15 @@ export function Timeline({ lang }: { lang: keyof typeof headings }) {
       else window.removeEventListener('scroll', schedule);
       schedule();
     }, { rootMargin: '100px' });
+    // Centre single shots on the localized title, independent of dates and URLs.
+    const titles = new ResizeObserver(entries => {
+      for (const { target, contentRect } of entries) {
+        const branch = target.closest<HTMLElement>('[data-path]')!;
+        branch.style.setProperty('--half-title', contentRect.width / 2 + 'px');
+      }
+    });
+    rail.querySelectorAll('[data-path]:has(> .snapshot):not(:has(.behind)) > span > a:first-child')
+      .forEach(title => titles.observe(title));
     const size = new ResizeObserver(resize);
     size.observe(rail);
     observer.observe(root);
@@ -348,6 +360,7 @@ export function Timeline({ lang }: { lang: keyof typeof headings }) {
       rail.removeEventListener('scroll', schedule);
       theme.disconnect();
       size.disconnect();
+      titles.disconnect();
       cancelAnimationFrame(frame);
       motion.removeEventListener('change', resize);
       window.removeEventListener('resize', resize);
@@ -372,7 +385,7 @@ export function Timeline({ lang }: { lang: keyof typeof headings }) {
                 return (
                   <div key={hash} data-path={path} data-fork={fork} data-upper={upper} style={{ left: x, width: branchWidth, height }}>
                     {behind && photo(behind, names[language], upper, 'snapshot behind', offset - 57)}
-                    {shot && photo(shot, names[language], upper, 'snapshot', behind ? offset + 51 : offset)}
+                    {shot && photo(shot, names[language], upper, 'snapshot', behind ? offset + 51 : undefined)}
                     <span>
                       <a href={site || `${github}/commit/${hash}`}>{names[language]}</a>
                       <time dateTime={date}>

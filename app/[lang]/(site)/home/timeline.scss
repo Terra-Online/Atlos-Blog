@@ -49,8 +49,8 @@
     cursor: zoom-in;
     max-width: 250px;
     max-height: var(--photo-height);
-    border-radius: clamp(14px, 1.6vw, 23px);
-    corner-shape: squircle;
+    border-radius: clamp(10px, 1.2vw, 18px);
+    -webkit-tap-highlight-color: transparent;
     translate: -50% 0;
     rotate: var(--tilt);
     pointer-events: auto;
@@ -61,7 +61,9 @@
       max-width: inherit;
       max-height: inherit;
       border-radius: inherit;
-      corner-shape: inherit;
+      backface-visibility: hidden;
+      transform: translateZ(0);
+      outline: 1px solid transparent;
       box-shadow: var(--shadow);
       transition: transform .42s cubic-bezier(.22,.75,.23,1), box-shadow .42s ease;
     }
@@ -73,11 +75,12 @@
   }
   .snapshot {
     --reveal: clamp(0, (var(--progress) - .22) * 2.5, 1);
+    left: var(--half-title, 68px);
     max-width: 236px;
     bottom: 188px;
     &[data-above=false] { top: 188px; bottom: auto; }
   }
-  [data-fork=true] .snapshot { --reveal: clamp(0, (var(--progress) - .58) * 2.5, 1); }
+  [data-fork=true] .snapshot { left: calc(100% - var(--half-title, 68px)); --reveal: clamp(0, (var(--progress) - .58) * 2.5, 1); }
   li:nth-child(odd) .key-art { --tilt: 3.5deg; }
   li:nth-child(even) .key-art { --tilt: -4deg; }
   li:nth-child(3n) .key-art { --tilt: 1deg; }
@@ -177,6 +180,8 @@
     pointer-events: none;
     color: hsl(var(--fd-foreground));
   }
+  [data-path] span > a:first-child { justify-self: start; }
+  [data-fork=true] span > a:first-child { justify-self: end; }
   [data-path] span {
     position: absolute;
     top: 100%;
@@ -184,7 +189,7 @@
     pointer-events: auto;
     display: grid;
     width: max-content;
-    max-width: 230px;
+    max-width: 270px;
     gap: 6px;
     padding: 15px 0 0;
     font-size: 1rem;
@@ -211,7 +216,7 @@
   a:is(:hover, :focus-visible) { color: var(--gold); }
   span time { display: flex; align-items: center; gap: .65rem; }
   .site {
-    font: .84rem/1.1 var(--oem-code-font);
+    font: .8rem/1.1 var(--oem-code-font);
     color: hsl(var(--fd-muted-foreground));
   }
   [data-fork=true] time { justify-content: flex-end; }
@@ -220,7 +225,9 @@
 }
 .dark .map-history {
   --ink: #fff;
-  --shadow: 0 8px 22px -5px rgb(0 0 0 / 56%), 0 22px 48px -14px rgb(0 0 0 / 78%);
+  --shadow: 0 0 0 1px rgb(255 255 255 / 9%),
+    0 -6px 28px rgb(255 255 255 / 5%),
+    0 6px 16px rgb(0 0 0 / 72%), 0 24px 44px -6px rgb(0 0 0 / 95%);
   --gold: #ff754b;
   --sand: #ffc428;
 }
