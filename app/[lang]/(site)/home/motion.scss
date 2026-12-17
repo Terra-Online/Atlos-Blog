@@ -28,6 +28,11 @@
   }
 }
 
+@keyframes city-drift {
+  from { translate: 0 -4%; }
+  to { translate: 0 0; }
+}
+
 @keyframes home-curtain {
   from { mask-position: 0 100%; }
   to { mask-position: 0 0; }
@@ -86,6 +91,11 @@
 
       .home-social {
         view-timeline-name: --social;
+        .social-map {
+          animation: city-drift linear both;
+          animation-timeline: --social;
+          animation-range: entry 0% entry 100%;
+        }
         @for $i from 1 through 8 {
           a:nth-child(#{$i}) {
             animation: home-rise linear both;

@@ -5,6 +5,7 @@ import { localizePath, postDate } from '@/lib/i18n';
 import { blogSource } from '@/lib/source';
 import { MapShowcase } from './map-showcase';
 import { Timeline } from './timeline';
+import { SocialScene } from './social-scene';
 import { Voices } from './voices';
 import { Install } from './install';
 import './highlights.scss';
@@ -245,7 +246,7 @@ export function Highlights({ lang }: { lang: keyof typeof labels }) {
         </div>
         <img src="/home/sdk.webp" width="3024" height="1896" alt="" loading="lazy" />
       </section>
-      <section className="home-social" aria-labelledby="social-heading">
+      <SocialScene>
         <div className="social-map" aria-hidden>
           <div>
             {[42, 43, 44, 45].flatMap(y => [12, 13, 14, 15, 16, 17, 18].map(x => (
@@ -265,7 +266,7 @@ export function Highlights({ lang }: { lang: keyof typeof labels }) {
             </a>
           ))}
         </nav>
-      </section>
+      </SocialScene>
     </>
   );
 }

@@ -202,7 +202,11 @@
   user-select: none;
   overflow: hidden;
   height: clamp(21rem, 34vw, 32rem);
-  mask-image: linear-gradient(transparent, #0002 4%, #000b 11%, black 19% 81%, #000b 89%, #0002 96%, transparent);
+  // A short, symmetric smoothstep keeps the body of the first and last replies legible.
+  mask-image: linear-gradient(
+    transparent, #0001 1.5%, #0004 3%, #0008 4.5%, #000b 6%, #000e 7.5%,
+    black 9% 91%, #000e 92.5%, #000b 94%, #0008 95.5%, #0004 97%, #0001 98.5%, transparent
+  );
 }
 .voices-track {
   animation: reply-scroll 180s linear infinite paused;
@@ -410,8 +414,12 @@
   > div {
     position: absolute;
     top: 50%;
-    width: max(104%, 202cqh);
+    width: max(105%, 222cqh);
     translate: -3.2% -43.75%;
+    @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+      transform: var(--drift, translate3d(0, 0, 0));
+      transition: transform .48s cubic-bezier(.22,.68,.2,1);
+    }
     display: grid;
     grid-template-columns: repeat(7, 1fr);
   }
