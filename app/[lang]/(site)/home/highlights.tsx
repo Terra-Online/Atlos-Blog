@@ -12,7 +12,7 @@ import './motion.scss';
 
 const channels = [
   ...socialLinkItems,
-  { label: 'X', url: 'https://x.com/OpenEndfieldMap', icon: <img src="/social/x.svg" alt="" /> },
+  { label: 'X (Twitter)', url: 'https://x.com/OpenEndfieldMap', icon: <img src="/social/x.svg" alt="" /> },
   { label: 'Bilibili', url: 'https://space.bilibili.com/9667080', icon: <img src="/social/bilibili.svg" alt="" /> },
   { label: 'QQ', url: 'https://qm.qq.com/q/JHOUzDFnus', icon: <img src="/social/qqicon.svg" alt="" /> },
   { label: 'Skland', url: 'https://www.skland.com/profile?id=2730585909766', icon: <img className="two-tone" src="/social/sklandicon.svg" alt="" /> },

@@ -371,7 +371,8 @@
     text-shadow: 0 1px 6px #000c;
     &[data-platform="Discord"] { --brand: #5865f2; }
     &[data-platform="Bluesky"] { --brand: #1185fe; }
-    &[data-platform="Bilibili"] { --brand: #00aeec; }
+    &[data-platform="Bilibili"] { --brand: #fb7299; }
+    &[data-platform="QQ"] { --brand: #12b7f5; }
     &[data-platform="SKPORT"] { --brand: #60d7d7; }
     &:is(:hover, :focus-visible) {
       color: var(--brand, white);
