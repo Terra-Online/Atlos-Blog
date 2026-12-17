@@ -175,11 +175,14 @@
     z-index: 1;
     background: hsl(var(--fd-background));
     border-radius: 50%;
-    padding: .8rem;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
     cursor: pointer;
     input { position: absolute; opacity: 0; }
-    span { display: block; width: .7rem; height: .85rem; border-inline: 4px solid; }
-    :checked + span { border: .44rem solid transparent; border-left: .7rem solid; }
+    span { width: 14px; height: 16px; background: linear-gradient(to right, currentColor 35%, transparent 35% 65%, currentColor 65%); }
+    :checked + span { background: currentColor; clip-path: polygon(12% 0, 100% 50%, 12% 100%); }
   }
   a {
     display: block;
@@ -195,6 +198,8 @@
 }
 
 .voices-window {
+  -webkit-touch-callout: none;
+  user-select: none;
   overflow: hidden;
   height: clamp(21rem, 34vw, 32rem);
   mask-image: linear-gradient(transparent, #0002 4%, #000b 11%, black 19% 81%, #000b 89%, #0002 96%, transparent);
@@ -364,17 +369,17 @@
     -webkit-backdrop-filter: blur(0) brightness(1);
     backdrop-filter: blur(0) brightness(1);
     text-shadow: 0 1px 6px #000c;
-    &[data-platform="GitHub"] { --brand: #d1bcff; }
-    &[data-platform="Discord"] { --brand: #aeb5ff; }
-    &[data-platform="Bluesky"] { --brand: #77c5ff; }
-    &[data-platform="Twitter"] { --brand: #95d6ff; }
-    &[data-platform="Bilibili"] { --brand: #ffadc9; }
-    &[data-platform="QQ"] { --brand: #83deff; }
-    &[data-platform="Skland"] { --brand: #c9efa1; }
-    &[data-platform="SKPORT"] { --brand: #ffea85; }
+    &[data-platform="GitHub"] { --brand: #85e5a3; }
+    &[data-platform="Discord"] { --brand: #8495ff; }
+    &[data-platform="Bluesky"] { --brand: #4badff; }
+    &[data-platform="Twitter"] { --brand: #55c2ff; }
+    &[data-platform="Bilibili"] { --brand: #ff81ab; }
+    &[data-platform="QQ"] { --brand: #47d5ff; }
+    &[data-platform="Skland"] { --brand: #acdf66; }
+    &[data-platform="SKPORT"] { --brand: #ffda48; }
     &:is(:hover, :focus-visible) {
       color: var(--brand);
-      background-color: rgb(10 14 20 / 45%);
+      background-color: rgb(10 14 20 / 65%);
       box-shadow: 0 2px 4px rgb(0 0 0 / 18%), 0 8px 22px rgb(0 0 0 / 24%);
       -webkit-backdrop-filter: blur(4px) brightness(1.15);
       backdrop-filter: blur(4px) brightness(1.15);

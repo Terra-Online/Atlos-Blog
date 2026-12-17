@@ -46,7 +46,10 @@ export function HeroBanner({ title, subtitle, open, github }: {
       if (request === version) setIncoming(next);
     };
 
-    const reset = () => { layer.style.transform = ''; };
+    const reset = () => { layer.style.removeProperty('--parallax'); };
+    const exit = (event: PointerEvent) => {
+      if (!event.relatedTarget) reset();
+    };
     const move = (event: PointerEvent) => {
       if (event.pointerType === 'touch') return;
       const rect = outer.getBoundingClientRect();
@@ -57,13 +60,15 @@ export function HeroBanner({ title, subtitle, open, github }: {
       }
       const x = (rect.left + rect.width / 2 - event.clientX) * .05;
       const y = (rect.top + rect.height / 2 - event.clientY) * .05;
-      layer.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      layer.style.setProperty('--parallax', `translate3d(${x}px, ${y}px, 0)`);
     };
     const stop = () => {
       version++;
       clearTimeout(timer);
       outer.removeEventListener('pointermove', move);
       outer.removeEventListener('pointerleave', reset);
+      window.removeEventListener('pointerout', exit, true);
+      window.removeEventListener('resize', reset);
       outer.removeEventListener('pointercancel', reset);
       window.removeEventListener('blur', reset);
       window.removeEventListener('scroll', reset);
@@ -81,6 +86,8 @@ export function HeroBanner({ title, subtitle, open, github }: {
       timer = setTimeout(advance, DISPLAY_MS);
       outer.addEventListener('pointermove', move);
       outer.addEventListener('pointerleave', reset);
+      window.addEventListener('pointerout', exit, true);
+      window.addEventListener('resize', reset);
       outer.addEventListener('pointercancel', reset);
       window.addEventListener('blur', reset);
       window.addEventListener('scroll', reset, { passive: true });

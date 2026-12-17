@@ -9,6 +9,11 @@
   padding: 1rem clamp(1rem, 3.5vw, 3.5rem) 2rem;
 }
 
+html:has(.home-page), body:has(.home-page), .home-page * {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
 .home-intro {
   width: 100%;
   min-height: calc(100svh - 4rem);
@@ -51,7 +56,14 @@
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .hero-banner__layer { transition: transform .45s cubic-bezier(.17,.72,.28,1); }
+  .hero-banner__layer {
+    transform: translate3d(0, 0, 0);
+    transition: transform .52s cubic-bezier(.22,.68,.2,1);
+  }
+  .hero-banner:hover .hero-banner__layer {
+    transform: var(--parallax, translate3d(0, 0, 0));
+    transition-duration: .24s;
+  }
 
   // Filter static copies once. Pointer movement translates the composite, so
   // the blurred area never has to resample the backdrop behind the headline.

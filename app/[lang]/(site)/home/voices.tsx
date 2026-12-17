@@ -13,6 +13,10 @@ export function Voices({ pause, children }: { pause: string; children: ReactNode
     let visible = false;
     let hovered = false;
     let frame = 0;
+    let hold: number | undefined;
+    let pointer: number | undefined;
+    let fast = false;
+    let skipClick = false;
 
     function update() {
       cancelAnimationFrame(frame);
@@ -24,7 +28,7 @@ export function Voices({ pause, children }: { pause: string; children: ReactNode
       }
       // Keep the same playhead when the reader pauses or reverses a fade.
       const start = animation.playState === 'paused' ? 0 : animation.playbackRate;
-      const end = hovered || input.checked ? 0 : 1;
+      const end = fast ? 5 : hovered || input.checked ? 0 : 1;
       if (!start && !end) {
         animation.pause();
         return;
@@ -33,7 +37,7 @@ export function Voices({ pause, children }: { pause: string; children: ReactNode
       animation.playbackRate = start;
       animation.play();
       const ease = (now: number) => {
-        const t = Math.min(1, Math.max(0, (now - at) / (end ? 520 : 300)));
+        const t = Math.min(1, Math.max(0, (now - at) / (end === 1 ? 460 : 240)));
         animation.updatePlaybackRate(start + (end - start) * t * t * (3 - 2 * t));
         if (t < 1) frame = requestAnimationFrame(ease);
         else if (!end) animation.pause();
@@ -46,6 +50,44 @@ export function Voices({ pause, children }: { pause: string; children: ReactNode
       hovered = event.type === 'pointerenter';
       update();
     }
+    function press(event: PointerEvent) {
+      if (!event.isPrimary || event.button !== 0 || reduced.matches) return;
+      skipClick = false;
+      pointer = event.pointerId;
+      hold = window.setTimeout(() => {
+        fast = true;
+        skipClick = true;
+        update();
+      }, 360);
+    }
+
+    function release(event: Event) {
+      if (event instanceof PointerEvent && event.pointerId !== pointer) return;
+      clearTimeout(hold);
+      pointer = undefined;
+      if (!fast) return;
+      fast = false;
+      update();
+    }
+
+    function preventHeldClick(event: MouseEvent) {
+      if (skipClick && event.detail) event.preventDefault();
+      skipClick = false;
+    }
+
+    function preventDrag(event: Event) {
+      if (pointer !== undefined) event.preventDefault();
+    }
+
+    const controller = new AbortController();
+    const { signal } = controller;
+    track.addEventListener('pointerdown', press, { signal });
+    track.addEventListener('click', preventHeldClick, { signal });
+    track.addEventListener('dragstart', preventDrag, { signal });
+    track.addEventListener('contextmenu', preventDrag, { signal });
+    window.addEventListener('pointerup', release, { signal });
+    window.addEventListener('pointercancel', release, { signal });
+    window.addEventListener('blur', release, { signal });
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       update();
@@ -59,6 +101,8 @@ export function Voices({ pause, children }: { pause: string; children: ReactNode
     reduced.addEventListener('change', update);
     return () => {
       cancelAnimationFrame(frame);
+      clearTimeout(hold);
+      controller.abort();
       observer.disconnect();
       track.removeEventListener('pointerenter', hover);
       track.removeEventListener('pointerleave', hover);
