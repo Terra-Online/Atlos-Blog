@@ -369,16 +369,12 @@
     -webkit-backdrop-filter: blur(0) brightness(1);
     backdrop-filter: blur(0) brightness(1);
     text-shadow: 0 1px 6px #000c;
-    &[data-platform="GitHub"] { --brand: #85e5a3; }
-    &[data-platform="Discord"] { --brand: #8495ff; }
-    &[data-platform="Bluesky"] { --brand: #4badff; }
-    &[data-platform="Twitter"] { --brand: #55c2ff; }
-    &[data-platform="Bilibili"] { --brand: #ff81ab; }
-    &[data-platform="QQ"] { --brand: #47d5ff; }
-    &[data-platform="Skland"] { --brand: #acdf66; }
-    &[data-platform="SKPORT"] { --brand: #ffda48; }
+    &[data-platform="Discord"] { --brand: #5865f2; }
+    &[data-platform="Bluesky"] { --brand: #1185fe; }
+    &[data-platform="Bilibili"] { --brand: #00aeec; }
+    &[data-platform="SKPORT"] { --brand: #60d7d7; }
     &:is(:hover, :focus-visible) {
-      color: var(--brand);
+      color: var(--brand, white);
       background-color: rgb(10 14 20 / 65%);
       box-shadow: 0 2px 4px rgb(0 0 0 / 18%), 0 8px 22px rgb(0 0 0 / 24%);
       -webkit-backdrop-filter: blur(4px) brightness(1.15);
