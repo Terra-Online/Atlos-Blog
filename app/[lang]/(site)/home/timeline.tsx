@@ -1,11 +1,16 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './timeline.scss';
 
 const headings = {
   en: 'Map history', 'zh-cn': '地图演进', 'zh-hk': '地圖演進',
   ja: '地図の歩み', ko: '지도 업데이트 기록', ru: 'История карты',
+};
+
+const closeLabels = {
+  en: 'Close preview', 'zh-cn': '关闭预览', 'zh-hk': '關閉預覽',
+  ja: 'プレビューを閉じる', ko: '미리보기 닫기', ru: 'Закрыть просмотр',
 };
 
 // Asia server version dates (UTC+8). Branch dates refer to the linked
@@ -114,9 +119,10 @@ const layout = releases.map(({ events, ...release }, group) => {
   const branches = events.map((event, index) => {
     const lane = index % 2;
     const offset = event.fork ? 96 : 68;
+    if (group >= 2 && (lane === 0) === artAbove) cursor = Math.max(cursor, 290);
     if (event.shot) {
       cursor = Math.max(cursor, available[lane] - offset);
-      available[lane] = cursor + offset + (event.behind ? 310 : 278);
+      available[lane] = cursor + offset + (event.behind ? 340 : 278);
     }
     const x = cursor;
     const upper = index % 2 === 0;
@@ -135,7 +141,52 @@ const layout = releases.map(({ events, ...release }, group) => {
 
 export function Timeline({ lang }: { lang: keyof typeof headings }) {
   const section = useRef<HTMLElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [preview, setPreview] = useState<HTMLImageElement>();
+  const zoom = useRef<Animation | null>(null);
   const title = headings[lang];
+
+  function openPreview(image: HTMLImageElement) {
+    const modal = dialog.current;
+    const card = preview?.parentElement;
+    if (!modal || !preview || !card) return;
+    const from = preview.getBoundingClientRect();
+    modal.showModal();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const to = image.getBoundingClientRect();
+    const x = from.left + from.width / 2 - to.left - to.width / 2;
+    const y = from.top + from.height / 2 - to.top - to.height / 2;
+    // A rotated bounding box includes the corners. Use the diagonal-independent
+    // layout width and the hover transform to match the card at click time.
+    const matrix = new DOMMatrix(getComputedStyle(preview).transform);
+    const scale = preview.offsetWidth / matrix.m44 / to.width;
+    const angle = getComputedStyle(card).rotate;
+    zoom.current = image.animate([
+      { transform: `translate(${x}px, ${y}px) rotate(${angle}) scale(${scale})`,
+        borderRadius: `${parseFloat(getComputedStyle(card).borderRadius) / scale}px` },
+      { transform: 'none', borderRadius: '12px' },
+    ], { duration: 420, easing: 'cubic-bezier(.2,.72,.25,1)', fill: 'both' });
+  }
+
+  function closePreview() {
+    const animation = zoom.current;
+    if (!animation) return dialog.current?.close();
+    if (animation.playbackRate < 0) return;
+    dialog.current?.classList.add('closing');
+    animation.onfinish = () => dialog.current?.close();
+    animation.playbackRate = -1.45;
+    animation.play();
+  }
+
+  function photo(src: string, alt: string, above: boolean, className: string, left?: number) {
+    return (
+      <button type="button" className={className} data-above={above} style={{ left }}
+        aria-haspopup="dialog" onClick={event => setPreview(event.currentTarget.querySelector('img')!)}>
+        <img src={src} loading="lazy" alt={alt} />
+      </button>
+    );
+  }
   const language = Object.keys(headings).indexOf(lang);
 
   useEffect(() => {
@@ -315,15 +366,13 @@ export function Timeline({ lang }: { lang: keyof typeof headings }) {
                 <strong>{version.startsWith('CBT') ? version : 'v' + version}</strong>
                 <time dateTime={start}>{start.replaceAll('-', '.')}</time>
               </div>
-              {index >= 2 && (
-                <img className="key-art" data-above={artAbove} src={`/home/history/${version}.webp`} loading="lazy" alt={`Arknights: Endfield v${version}`} />
-              )}
+              {index >= 2 && photo(`/home/history/${version}.webp`, `Arknights: Endfield v${version}`, artAbove, 'key-art')}
               {branches.map(({ names, date, hash, fork, site, shot, behind, offset, repo = 'Atlos', x, height, upper, path }) => {
                 const github = `https://github.com/Terra-Online/${repo}`;
                 return (
                   <div key={hash} data-path={path} data-fork={fork} data-upper={upper} style={{ left: x, width: branchWidth, height }}>
-                    {behind && <img className="snapshot behind" data-above={upper} style={{ left: offset - 28 }} src={behind} loading="lazy" alt="" />}
-                    {shot && <img className="snapshot" data-above={upper} style={{ left: behind ? offset + 22 : offset }} src={shot} loading="lazy" alt={names[language]} />}
+                    {behind && photo(behind, names[language], upper, 'snapshot behind', offset - 57)}
+                    {shot && photo(shot, names[language], upper, 'snapshot', behind ? offset + 51 : offset)}
                     <span>
                       <a href={site || `${github}/commit/${hash}`}>{names[language]}</a>
                       <time dateTime={date}>
@@ -339,6 +388,17 @@ export function Timeline({ lang }: { lang: keyof typeof headings }) {
           ))}
         </ol>
       </div>
+      <dialog ref={dialog} aria-label={preview?.alt}
+        onCancel={event => { event.preventDefault(); closePreview(); }}
+        onClose={event => {
+          event.currentTarget.classList.remove('closing');
+          zoom.current = null;
+          setPreview(undefined);
+        }}>
+        <button type="button" aria-label={closeLabels[lang]} onClick={closePreview}>
+          {preview && <img src={preview.src} alt={preview.alt} onLoad={event => openPreview(event.currentTarget)} />}
+        </button>
+      </dialog>
     </section>
   );
 }

@@ -4,7 +4,7 @@
   --sand: #e8a200;
   width: 100vw;
   --height: clamp(480px, 81svh, 730px);
-  --photo-height: clamp(78px, calc(var(--height) / 2 - 205px), 155px);
+  --photo-height: clamp(78px, calc(var(--height) / 2 - 211px), 155px);
   --shadow: 0 10px 20px -9px rgb(0 0 0 / 18%), 0 20px 42px -15px rgb(0 0 0 / 24%);
   canvas {
     position: absolute;
@@ -36,68 +36,122 @@
     &:first-child { margin-left: min(14vw, 225px); }
     height: var(--height);
   }
-  img {
+  button:focus, dialog:focus { outline: none; }
+  ol button {
     --tilt: -2.5deg;
     position: absolute;
     left: 128px;
-    bottom: calc(50% + 178px);
-    width: auto;
-    height: auto;
+    bottom: calc(50% + 104px);
+    width: max-content;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: zoom-in;
     max-width: 250px;
     max-height: var(--photo-height);
     border-radius: clamp(14px, 1.6vw, 23px);
     corner-shape: squircle;
-    box-shadow: var(--shadow);
     translate: -50% 0;
     rotate: var(--tilt);
-    pointer-events: none;
+    pointer-events: auto;
+    img {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: inherit;
+      max-height: inherit;
+      border-radius: inherit;
+      corner-shape: inherit;
+      box-shadow: var(--shadow);
+      transition: transform .42s cubic-bezier(.22,.75,.23,1), box-shadow .42s ease;
+    }
     &[data-above=false] {
       --tilt: 2.5deg;
       bottom: auto;
-      top: calc(50% + 178px);
+      top: calc(50% + 104px);
     }
   }
   .snapshot {
     --reveal: clamp(0, (var(--progress) - .22) * 2.5, 1);
     max-width: 236px;
-    bottom: 178px;
-    &[data-above=false] { top: 178px; bottom: auto; }
+    bottom: 188px;
+    &[data-above=false] { top: 188px; bottom: auto; }
   }
   [data-fork=true] .snapshot { --reveal: clamp(0, (var(--progress) - .58) * 2.5, 1); }
   li:nth-child(odd) .key-art { --tilt: 3.5deg; }
   li:nth-child(even) .key-art { --tilt: -4deg; }
   li:nth-child(3n) .key-art { --tilt: 1deg; }
-  :where([data-path]:nth-of-type(3n)) img.snapshot { --tilt: 4deg; }
-  :where([data-path]:nth-of-type(3n + 1)) img.snapshot { --tilt: -4.5deg; }
-  :where(li:nth-child(even) [data-path]:nth-of-type(even)) img.snapshot { --tilt: 2deg; }
+  :where([data-path]:nth-of-type(3n)) button.snapshot { --tilt: 4deg; }
+  :where([data-path]:nth-of-type(3n + 1)) button.snapshot { --tilt: -4.5deg; }
+  :where(li:nth-child(even) [data-path]:nth-of-type(even)) button.snapshot { --tilt: 2deg; }
   [data-path] .snapshot.behind {
     --tilt: -8deg;
+    --shift: -20px;
     --reveal: clamp(0, (var(--progress) - .12) * 3, 1);
-    max-width: 200px;
+    max-width: 176px;
     margin-block: 16px;
   }
   [data-path] .behind + .snapshot {
     --tilt: 4deg;
     --reveal: clamp(0, (var(--progress) - .34) * 2.5, 1);
-    max-width: 206px;
+    max-width: 190px;
   }
   li:nth-child(even) [data-path] {
-    .snapshot.behind { --tilt: 7deg; margin-left: 54px; }
-    .behind + .snapshot { --tilt: -3deg; margin-left: -42px; }
+    .snapshot.behind { --tilt: 7deg; margin-left: 114px; --shift: 20px; }
+    .behind + .snapshot { --tilt: -3deg; margin-left: -102px; }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .version, img {
+    .version, ol button {
       opacity: var(--reveal, 1);
       --remaining: calc(1 - var(--reveal, 1));
       transform: translate(calc(32px * var(--remaining)), calc(var(--rise, 10px) * var(--remaining)))
         rotate(calc(var(--turn, 0deg) * var(--remaining)));
     }
-    img { --turn: -10deg; --rise: 24px; }
-    img[data-above=false] { --turn: 10deg; --rise: -24px; }
-    li:nth-child(even) img.behind { --turn: -12deg; }
-    img.behind {
+    ol button { --turn: -10deg; --rise: -24px; }
+    button[data-above=false] { --turn: 10deg; --rise: 24px; }
+    li:nth-child(even) button.behind { --turn: -12deg; }
+    button.behind {
       --turn: 12deg;
       transform-origin: 80% 50%;
+    }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    ol button:is(:hover, :focus-visible) {
+      img {
+        transform: perspective(700px) translate3d(var(--shift, 0px), -6px, 46px);
+        box-shadow: var(--shadow), 0 20px 38px -12px rgb(0 0 0 / 26%);
+      }
+    }
+  }
+  dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    padding: 0;
+    border: none;
+    background: transparent;
+    max-width: 100%;
+    max-height: 100%;
+    &::backdrop { background: rgb(0 0 0 / 80%); }
+    @media (prefers-reduced-motion: no-preference) {
+      &::backdrop { transition: background-color .28s ease; }
+      &.closing::backdrop { background-color: transparent; }
+      @starting-style {
+        &[open]::backdrop { background-color: transparent; }
+      }
+    }
+    button {
+      display: grid;
+      place-items: center;
+      width: 100vw;
+      height: 100dvh;
+      padding: 0;
+      cursor: zoom-out;
+    }
+    img {
+      max-width: 94vw;
+      max-height: 92dvh;
+      border-radius: 12px;
     }
   }
   .version {
@@ -171,3 +225,4 @@
   --sand: #ffc428;
 }
 .map-history.is-pinned ol { overflow-x: hidden; }
+html:has(.map-history dialog[open]) { overflow: hidden; }
