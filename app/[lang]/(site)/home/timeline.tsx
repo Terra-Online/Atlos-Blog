@@ -37,6 +37,7 @@ type Milestone = {
   site?: string;
   shot?: string;
   behind?: string;
+  extra?: string;
   repo?: string;
 };
 
@@ -48,7 +49,7 @@ const releases: { version: string; start: string; events: Milestone[] }[] = [
     { date: '2025-03-29', hash: '6c7adf4b9a189111d8008d5c595bb1a4b836150c', fork: false, shot: '/home/history/collection.webp', names: ["Marker filters","点位筛选","點位篩選","マーカーフィルター","마커 필터","Фильтры меток"] },
     { date: '2025-09-24', hash: '5196c24e566031ad97762a9e4301d75527394d89', fork: false, shot: '/home/history/drag.webp', names: ["Draggable filters","可拖动筛选栏","可拖曳篩選列","フィルターの移動","필터 이동","Перемещение фильтров"] },
     { date: '2025-10-22', hash: '3d04f3da1fe6531c309813b9be0ed94b0e211ddd', fork: false, shot: '/home/history/dark.webp', names: ["Dark mode","深色模式","深色模式","ダークモード","다크 모드","Тёмная тема"] },
-    { date: '2025-11-20', hash: '0ac6d2e95329e77331bdb8a95f5dba6d444d26f4', fork: false, shot: '/home/history/guide.webp', names: ["Multilingual guide","多语言引导","多語言導覽","多言語ガイド","다국어 가이드","Переводы руководства"] },
+    { date: '2025-11-20', hash: '0ac6d2e95329e77331bdb8a95f5dba6d444d26f4', fork: false, behind: '/home/history/guide-zh.webp', extra: '/home/history/guide-ja.webp', shot: '/home/history/guide.webp', names: ["Multilingual guide","多语言引导","多語言導覽","多言語ガイド","다국어 가이드","Переводы руководства"] },
   ] },
   { version: 'CBT3', start: '2025-12', events: [
     { date: '2025-12-06', hash: '5dec0aae7f45abaee517810aaa8a17ee06deb1a3', fork: false, shot: '/home/history/lang.webp', names: ["Russian & Spanish","俄语与西语","俄語與西語","ロシア語・スペイン語","러시아어 및 스페인어","Русский и испанский"] },
@@ -78,7 +79,7 @@ const releases: { version: string; start: string; events: Milestone[] }[] = [
   { version: '1.3', start: '2026-06-05', events: [
     { date: '2026-06-05', hash: 'f25fd636675b478d8be963ff906a23c90f869ce2', fork: false, behind: '/blogs/announcements/26June/fig2.webp', shot: '/blogs/announcements/26June/fig3.webp', names: ["Progress sync","进度同步","進度同步","進捗の同期","진행도 동기화","Синхронизация"] },
     { date: '2026-06-14', hash: '0439e29c554d9feb5d3c21794c223f7d00c8874e', fork: false, shot: '/blogs/announcements/26July/fig3.webp', names: ["Multi-image upload","多图上传","多圖上傳","複数画像の投稿","여러 이미지 업로드","Пакетная загрузка"] },
-    { date: '2026-06-21', hash: 'a85b70bbd10cfeb274626139b39e900a31e7d298', fork: false, shot: '/home/history/point-preview.jpg', names: ["Link previews","点位链接预览","點位連結預覽","リンクプレビュー","링크 미리보기","Превью ссылок"] },
+    { date: '2026-06-21', hash: 'a85b70bbd10cfeb274626139b39e900a31e7d298', fork: false, behind: '/home/history/point-preview-hub.jpg', extra: '/home/history/point-preview-cn.jpg', shot: '/home/history/point-preview.jpg', names: ["Link previews","点位链接预览","點位連結預覽","リンクプレビュー","링크 미리보기","Превью ссылок"] },
     { date: '2026-07-01', hash: '74c1f217d3ef61f48fbb91ff51dfa1530be15602', fork: false, shot: '/blogs/announcements/26July/fig2.webp', names: ["Top comment previews","热门评论预览","熱門留言預覽","人気コメントのプレビュー","인기 댓글 미리보기","Популярные комментарии"] },
   ] },
   { version: '1.4', start: '2026-07-16', events: [
@@ -103,7 +104,7 @@ const releases: { version: string; start: string; events: Milestone[] }[] = [
     { date: '2026-11-28', hash: '25c8619e4e2ddc2f152b1620335d7ac705c88006', fork: false, shot: '/blogs/announcements/26Nov/fig3.webp', names: ["In-map feedback","地图内反馈","地圖內回饋","フィードバック","피드백","Обратная связь"] },
     { date: '2026-11-28', hash: 'c72b120da4fbdb620053d699e16429d07b1f1296', fork: true, shot: '/blogs/announcements/26Nov/fig1.webp', site: 'https://layer.oem.re', names: ["3D map overview","三维地图总览","三維地圖總覽","3D マップ全景","3D 지도 전체 보기","Обзор 3D-карты"] },
     { date: '2026-12-04', hash: '7f5fb1360c9eb2854289a2c628e1295eed2240a9', fork: false, behind: '/home/history/wuling-terrain.webp', shot: '/home/history/city-light.webp', site: 'https://satellite.oem.re', names: ["Wuling satellite map","武陵卫星图","武陵衛星圖","武陵の衛星地図","무릉 위성 지도","Спутниковая карта Улина"] },
-    { date: '2026-12-14', hash: '01ab6118e4f2eaf313caf679812df395c526c7cc', fork: false, shot: '/home/history/city-night.webp', site: 'https://satellite.oem.re', names: ["Night satellite map","夜间卫星图","夜間衛星圖","夜間の衛星地図","야간 위성 지도","Ночная спутниковая карта"] },
+    { date: '2026-12-14', hash: '01ab6118e4f2eaf313caf679812df395c526c7cc', fork: false, behind: '/home/history/valley-night.webp', shot: '/home/history/city-night.webp', site: 'https://satellite.oem.re', names: ["Night satellite map","夜间卫星图","夜間衛星圖","夜間の衛星地図","야간 위성 지도","Ночная спутниковая карта"] },
   ] },
 ];
 
@@ -137,9 +138,9 @@ const layout = releases.map(({ events, ...release }, group) => {
     if (event.shot) {
       // A fork's label ends on the right, while a merge starts on the left.
       // Reserve for short translations as well as for the wider photo stacks.
-      const inset = event.behind ? 34 : event.fork ? 78 : 18;
+      const inset = event.extra ? -22 : event.behind ? 34 : event.fork ? 78 : 18;
       cursor = Math.max(cursor, available[lane] - inset);
-      available[lane] = cursor + (event.behind ? 380 : event.fork ? 412 : 342);
+      available[lane] = cursor + (event.extra ? 425 : event.behind ? 380 : event.fork ? 412 : 342);
     }
     const x = cursor;
     const upper = index % 2 === 0;
@@ -276,8 +277,8 @@ export function Timeline({ lang }: { lang: keyof typeof headings }) {
         return gradient;
       };
       lastHead = -1;
-      incoming = blend('--sand');
-      outgoing = blend('--gold');
+      incoming = blend('--incoming');
+      outgoing = blend('--outgoing');
       schedule();
     };
 
@@ -461,12 +462,13 @@ export function Timeline({ lang }: { lang: keyof typeof headings }) {
                 <time dateTime={start}>{start.replaceAll('-', '.')}</time>
               </div>
               {index >= 2 && photo(`/home/history/${version}.webp`, `Arknights: Endfield v${version}`, artAbove, 'key-art')}
-              {branches.map(({ names, date, hash, fork, site, shot, behind, offset, repo = 'Atlos', x, height, upper, path }) => {
+              {branches.map(({ names, date, hash, fork, site, shot, behind, extra, offset, repo = 'Atlos', x, height, upper, path }) => {
                 const github = `https://github.com/Terra-Online/${repo}`;
                 return (
-                  <div key={hash} data-path={path} data-fork={fork} data-upper={upper} style={{ left: x, width: branchWidth, height }}>
-                    {behind && photo(behind, names[language], upper, 'snapshot behind', offset - 57)}
-                    {shot && photo(shot, names[language], upper, 'snapshot', behind ? offset + 51 : undefined)}
+                  <div key={hash} data-path={path} data-fork={fork} data-upper={upper} data-trio={extra ? true : undefined} style={{ left: x, width: branchWidth, height }}>
+                    {extra && photo(extra, names[language], upper, 'snapshot extra', offset + 116)}
+                    {behind && photo(behind, names[language], upper, 'snapshot behind', offset - (extra ? 116 : 57))}
+                    {shot && photo(shot, names[language], upper, 'snapshot', extra ? offset : behind ? offset + 51 : undefined)}
                     <span>
                       <a href={site || `${github}/commit/${hash}`}>{names[language]}</a>
                       <time dateTime={date}>
