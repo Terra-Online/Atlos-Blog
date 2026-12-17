@@ -28,6 +28,7 @@ html:has(.home-page), body:has(.home-page), .home-page * {
 }
 
 .hero-banner {
+  isolation: isolate;
   min-height: 26rem;
   display: grid;
   position: relative;
@@ -65,8 +66,12 @@ html:has(.home-page), body:has(.home-page), .home-page * {
     transition-duration: .24s;
   }
 
-  // Filter static copies once. Pointer movement translates the composite, so
-  // the blurred area never has to resample the backdrop behind the headline.
+  .hero-banner__image[data-incoming] { animation: hero-crossfade 7.5s linear both; }
+}
+
+// Blur static layers so the pointer only moves the composite.
+@media (min-width: 52rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hero-banner { --title-blend: color-burn; }
   .hero-banner__image {
     &::before, &::after {
       content: '';
@@ -75,18 +80,18 @@ html:has(.home-page), body:has(.home-page), .home-page * {
       background: inherit;
     }
     &::before {
-      filter: blur(9px);
-      mask-image: linear-gradient(90deg, black 44%, transparent 73%);
+      filter: blur(7px) contrast(var(--map-contrast, .73)) brightness(1.08);
+      mask-image: linear-gradient(90deg, black 42%, #000e 47%, #0007 54%, #0001 61%, transparent 64%);
     }
     &::after {
-      filter: blur(38px);
-      mask-image: linear-gradient(90deg, black 28%, transparent 58%);
+      filter: blur(clamp(10px, 1.1vw, 17px)) contrast(var(--map-contrast, .73)) brightness(1.08);
+      mask-image: linear-gradient(90deg, black 20%, #000e 32%, #0008 42%, #0002 49%, transparent 55%);
     }
-    &[data-incoming] { animation: hero-crossfade 7.5s linear both; }
+    &[data-deep-shadow] { --map-contrast: .46; }
   }
 }
 
-@media (hover: none), (pointer: coarse), (pointer: none), (prefers-reduced-motion: reduce) {
+@media (width < 52rem), (hover: none), (pointer: coarse), (pointer: none), (prefers-reduced-motion: reduce) {
   .hero-banner__layer::after {
     content: '';
     position: absolute;
@@ -109,12 +114,12 @@ html:has(.home-page), body:has(.home-page), .home-page * {
 }
 
 .hero-banner__title, .hero-banner__subtitle {
-  text-shadow: 0 0 .1em #fffe, 0 0 .25em #fffd, 0 0 .55em #fffa;
   text-wrap: balance;
 }
 
 .hero-banner__title {
-  color: #101010;
+  color: #283033;
+  mix-blend-mode: var(--title-blend, multiply);
   margin: 0;
   font-size: clamp(2.25rem, 4.35vw, 4.35rem);
   font-weight: 700;
@@ -126,7 +131,12 @@ html:has(.home-page), body:has(.home-page), .home-page * {
   margin: 0;
   font-size: clamp(1.125rem, 2vw, 1.75rem);
   font-weight: 600;
-  color: #073d3c;
+  color: #007c80;
+  mix-blend-mode: multiply;
+  @supports (mix-blend-mode: plus-darker) {
+    color: #00959a;
+    mix-blend-mode: plus-darker;
+  }
   line-height: 1.2;
   letter-spacing: -0.01em;
 }
@@ -141,21 +151,25 @@ html:has(.home-page), body:has(.home-page), .home-page * {
 @media (min-width: 52rem) {
   .hero-banner__text {
     display: grid;
-    grid-template-rows: 48% 16% 36%;
+    grid-template-rows: 47% 16% 37%;
     align-items: center;
     justify-content: stretch;
     justify-items: start;
-    padding: 0 4.5%;
+    padding: 0 3.9%;
     gap: 0;
   }
   .hero-banner__title {
     align-self: end;
-    font-size: clamp(2.5rem, 4vw, 4rem);
+    font-size: clamp(2.5rem, 3.8vw, 4rem);
     font-weight: 600;
     letter-spacing: -.035em;
   }
-  .hero-banner__subtitle { font-size: clamp(1.25rem, 2.2vw, 2.2rem); }
-  .hero-banner__cta { margin-top: 0; }
+  .hero-banner__subtitle {
+    font-size: clamp(1.25rem, 2.08vw, 2.1rem);
+    font-weight: 500;
+    letter-spacing: -.025em;
+  }
+  .hero-banner__cta { margin-top: 0; gap: 1.25rem; }
 }
 
 .pill-button {
@@ -170,9 +184,9 @@ html:has(.home-page), body:has(.home-page), .home-page * {
   justify-content: center;
   position: relative;
   gap: 0.75rem;
-  min-height: 3.3rem;
+  min-height: clamp(3.3rem, 4.2vw, 4rem);
   padding: 0.65rem 1.25rem;
-  border-radius: 1.65rem;
+  border-radius: 2rem;
   text-decoration: none;
   pointer-events: auto;
   user-select: none;
@@ -217,7 +231,7 @@ html:has(.home-page), body:has(.home-page), .home-page * {
   z-index: 2;
 }
 .pill-button__label {
-  font-size: 20px;
+  font-size: clamp(1.25rem, 1.52vw, 1.5rem);
   line-height: 1;
   font-weight: 600;
   letter-spacing: .2px;

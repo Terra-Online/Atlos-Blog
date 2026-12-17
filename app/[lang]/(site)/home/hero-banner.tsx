@@ -4,11 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { PillButton } from "./pill-button";
 
 const IMAGES = [
+  "/home/bg/bg5.webp",
   "/home/bg/bg1.webp",
   "/home/bg/bg2.webp",
   "/home/bg/bg3.webp",
   "/home/bg/bg4.webp",
-  "/home/bg/bg5.webp",
   "/home/bg/bg6.webp",
 ];
 
@@ -115,6 +115,7 @@ export function HeroBanner({ title, subtitle, open, github }: {
             key={index}
             className="hero-banner__image"
             data-incoming={index === incoming || undefined}
+            data-deep-shadow={index === 3 || index === 4 || undefined}
             style={{ backgroundImage: `url('${IMAGES[index]}')` }}
             onAnimationEnd={event => {
               if (index !== incoming || event.animationName !== 'hero-crossfade') return;
