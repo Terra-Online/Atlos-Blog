@@ -14,6 +14,8 @@ const closeLabels = {
   ja: 'プレビューを閉じる', ko: '미리보기 닫기', ru: 'Закрыть просмотр',
 };
 
+const worldPreview = ['3D Preview', '3D 预览', '3D 預覽', '3D プレビュー', '3D 미리보기', '3D-просмотр'];
+
 const domains = [
   [
     ['opendfieldmap.org', 'Global map', '国际主站', '國際主站', 'グローバル版', '글로벌 지도', 'Основная карта'],
@@ -25,6 +27,7 @@ const domains = [
     ['layer.oem.re', '3D terrain', '三维分层', '三維分層', '3D 地形', '3D 지형', '3D-карта'],
     ['intel.oem.re', 'Intel Hub', '档案中心', '檔案中心', '資料室', '정보 허브', 'Архив'],
     ['oea.oem.re', 'Archive scanner (ZIP)', '档案扫描工具（ZIP）', '檔案掃描工具（ZIP）', '資料スキャナー（ZIP）', '기록 스캐너 (ZIP)', 'Сканер архива (ZIP)'],
+    ['world.oem.re', ...worldPreview],
   ],
 ];
 
@@ -106,6 +109,7 @@ const releases: { version: string; start: string; events: Milestone[] }[] = [
     { date: '2026-11-28', hash: 'c72b120da4fbdb620053d699e16429d07b1f1296', fork: true, shot: '/blogs/announcements/26Nov/fig1.webp', site: 'https://layer.oem.re', names: ["3D map overview","三维地图总览","三維地圖總覽","3D マップ全景","3D 지도 전체 보기","Обзор 3D-карты"] },
     { date: '2026-12-04', hash: '7f5fb1360c9eb2854289a2c628e1295eed2240a9', fork: false, behind: '/home/history/wuling-terrain.webp', shot: '/home/history/city-light.webp', site: 'https://satellite.oem.re', names: ["Wuling satellite map","武陵卫星图","武陵衛星圖","武陵の衛星地図","무릉 위성 지도","Спутниковая карта Улина"] },
     { date: '2026-12-14', hash: '01ab6118e4f2eaf313caf679812df395c526c7cc', fork: false, behind: '/home/history/valley-night.webp', shot: '/home/history/city-night.webp', site: 'https://satellite.oem.re', names: ["Night satellite map","夜间卫星图","夜間衛星圖","夜間の衛星地図","야간 위성 지도","Ночная спутниковая карта"] },
+    { date: '2026-12-20', hash: 'f67786e51c7ffd1dfb546eced75a8d4adb9e8f2d', fork: true, behind: '/home/history/world-detail.webp', shot: '/home/history/world-hub.webp', site: 'https://world.oem.re', names: worldPreview },
   ] },
 ];
 
